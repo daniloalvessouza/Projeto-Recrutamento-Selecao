@@ -1,0 +1,1148 @@
+openapi: 3.0.3
+info:
+  title: API Recrutamento & Seleção
+  version: 1.1.0
+  description: |
+    API para autenticação, verificação de e-mail, recuperação de senha,
+    gestão de vagas, candidaturas, perfil e dashboard de recrutamento.
+servers:
+  - url: http://localhost:8081
+tags:
+  - name: Health
+  - name: Auth
+  - name: Vacancies
+  - name: Applications
+  - name: Profile
+  - name: Dashboard
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Verifica a saúde da aplicação
+      operationId: getHealth
+      responses:
+        '200':
+          description: Aplicação saudável
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Cadastra usuário e dispara verificação de e-mail
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: Conta criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: E-mail já cadastrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/verify-email:
+    post:
+      tags: [Auth]
+      summary: Verifica e-mail por código de 6 dígitos
+      operationId: verifyEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+      responses:
+        '200':
+          description: E-mail confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Código inválido/expirado ou dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Usuário não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/resend-verification:
+    post:
+      tags: [Auth]
+      summary: Reenvia código de verificação de e-mail
+      operationId: resendVerification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequest'
+      responses:
+        '200':
+          description: Código reenviado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          description: E-mail já verificado ou payload inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Usuário não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Inicia recuperação de senha por código
+      operationId: forgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          description: Solicitação processada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          description: E-mail inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Redefine senha com código de recuperação
+      operationId: resetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Senha alterada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Código/senha inválidos ou expirados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Autentica usuário (cookie HttpOnly)
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '200':
+          description: Login realizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthLoginResponse'
+        '400':
+          description: Payload inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Credenciais inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: E-mail não verificado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Encerra sessão autenticada
+      operationId: logout
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Logout concluído
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          description: Não autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Retorna usuário autenticado
+      operationId: authMe
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Usuário autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthMeResponse'
+        '401':
+          description: Não autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/vacancies:
+    get:
+      tags: [Vacancies]
+      summary: Lista vagas abertas (com filtro e paginação)
+      operationId: listVacancies
+      parameters:
+        - $ref: '#/components/parameters/QParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: Lista de vagas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VacancyListResponse'
+        '500':
+          description: Erro interno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags: [Vacancies]
+      summary: Cria vaga (recrutador)
+      operationId: createVacancy
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VacancyRequest'
+      responses:
+        '201':
+          description: Vaga criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VacancyEnvelope'
+        '400':
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sem permissão (não recrutador)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/vacancies/{id}:
+    get:
+      tags: [Vacancies]
+      summary: Busca vaga por ID
+      operationId: getVacancyById
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Vaga encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VacancyEnvelopeWithApplications'
+        '404':
+          description: Vaga não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Vacancies]
+      summary: Exclui vaga (recrutador dono)
+      operationId: deleteVacancy
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Vaga removida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '403':
+          description: Sem permissão
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Vaga não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/vacancies/{id}/status:
+    patch:
+      tags: [Vacancies]
+      summary: Atualiza status da vaga (aberta/concluida)
+      operationId: updateVacancyStatus
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VacancyStatusRequest'
+      responses:
+        '200':
+          description: Status atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VacancyEnvelope'
+        '400':
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sem permissão
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Vaga não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/users/me/vacancies:
+    get:
+      tags: [Vacancies]
+      summary: Lista vagas do recrutador autenticado
+      operationId: listMyVacancies
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: Lista de vagas do usuário
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VacancyListResponse'
+        '403':
+          description: Sem permissão
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/vacancies/{id}/apply:
+    post:
+      tags: [Applications]
+      summary: Candidata usuário em vaga
+      operationId: applyVacancy
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '201':
+          description: Candidatura criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationEnvelope'
+        '400':
+          description: Regra de negócio inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sem permissão
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Vaga não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Candidatura duplicada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/users/me/applications:
+    get:
+      tags: [Applications]
+      summary: Lista candidaturas do candidato autenticado
+      operationId: listMyApplications
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: Lista de candidaturas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationListResponse'
+        '403':
+          description: Sem permissão
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/users/me/vacancies/{id}/applications:
+    get:
+      tags: [Applications]
+      summary: Lista candidaturas de uma vaga do recrutador
+      operationId: listApplicationsByMyVacancy
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: Lista de candidaturas da vaga
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationListResponse'
+        '403':
+          description: Sem permissão
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Vaga não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/applications/{id}/status:
+    patch:
+      tags: [Applications]
+      summary: Atualiza etapa/status da candidatura
+      operationId: updateApplicationStatus
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationStatusRequest'
+      responses:
+        '200':
+          description: Etapa atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationEnvelope'
+        '400':
+          description: Etapa inválida ou payload inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Sem permissão
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Candidatura não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/users/me/profile:
+    get:
+      tags: [Profile]
+      summary: Retorna perfil do usuário autenticado
+      operationId: getMyProfile
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Perfil encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileEnvelope'
+        '404':
+          description: Usuário não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Profile]
+      summary: Atualiza perfil do usuário autenticado
+      operationId: updateMyProfile
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+      responses:
+        '200':
+          description: Perfil atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileEnvelope'
+        '400':
+          description: Payload inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Usuário não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/users/me/dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Métricas do dashboard do recrutador
+      operationId: getRecruiterDashboard
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Métricas calculadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+        '403':
+          description: Sem permissão (não recrutador)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: recrutamento_token
+
+  parameters:
+    IdParam:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    QParam:
+      in: query
+      name: q
+      required: false
+      schema:
+        type: string
+    PageParam:
+      in: query
+      name: page
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSizeParam:
+      in: query
+      name: pageSize
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: dados inválidos
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    AuthRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+          maxLength: 64
+          description: Deve conter ao menos uma letra e um número
+
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+          maxLength: 64
+          description: Deve conter ao menos uma letra e um número
+        role:
+          type: string
+          enum: [candidate, recruiter]
+          default: candidate
+
+    RegisterResponse:
+      type: object
+      required: [message, email]
+      properties:
+        message:
+          type: string
+        email:
+          type: string
+          format: email
+        debugCode:
+          type: string
+          pattern: '^\d{6}$'
+          description: Disponível quando EMAIL_VERIFICATION_DEBUG=true
+
+    VerifyEmailRequest:
+      type: object
+      required: [email, code]
+      properties:
+        email:
+          type: string
+          format: email
+        code:
+          type: string
+          pattern: '^\d{6}$'
+
+    ResendVerificationRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    ResetPasswordRequest:
+      type: object
+      required: [email, code, newPassword]
+      properties:
+        email:
+          type: string
+          format: email
+        code:
+          type: string
+          pattern: '^\d{6}$'
+        newPassword:
+          type: string
+          minLength: 6
+          maxLength: 64
+          description: Deve conter ao menos uma letra e um número
+
+    AuthUser:
+      type: object
+      required: [id, email, role, emailVerified, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [candidate, recruiter]
+        emailVerified:
+          type: boolean
+        fullName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AuthLoginResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/AuthUser'
+
+    AuthMeResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/AuthUser'
+
+    PaginationMeta:
+      type: object
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    RecruiterRef:
+      type: object
+      required: [id, email]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+
+    Vacancy:
+      type: object
+      required: [id, title, description, location, workModel, status, createdAt, createdBy]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        workModel:
+          type: string
+        status:
+          type: string
+          enum: [aberta, concluida]
+        createdAt:
+          type: string
+          format: date-time
+        applicationsCount:
+          type: integer
+        createdBy:
+          $ref: '#/components/schemas/RecruiterRef'
+
+    VacancyRequest:
+      type: object
+      required: [title, description, location, workModel]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        workModel:
+          type: string
+
+    VacancyStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [aberta, concluida]
+
+    VacancyEnvelope:
+      type: object
+      required: [vacancy]
+      properties:
+        vacancy:
+          $ref: '#/components/schemas/Vacancy'
+
+    VacancyEnvelopeWithApplications:
+      type: object
+      required: [vacancy]
+      properties:
+        vacancy:
+          allOf:
+            - $ref: '#/components/schemas/Vacancy'
+            - type: object
+              required: [applicationsCount]
+              properties:
+                applicationsCount:
+                  type: integer
+
+    VacancyListResponse:
+      type: object
+      required: [vacancies, pagination]
+      properties:
+        vacancies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vacancy'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    CandidateProfileSummary:
+      type: object
+      required: [id, email]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        phone:
+          type: string
+        location:
+          type: string
+        headline:
+          type: string
+        summary:
+          type: string
+        skills:
+          type: string
+        experienceYears:
+          type: integer
+        education:
+          type: string
+        portfolioUrl:
+          type: string
+        linkedinUrl:
+          type: string
+        avatarUrl:
+          type: string
+
+    ApplicationVacancySummary:
+      type: object
+      required: [id, title, description, location, workModel, createdBy]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        workModel:
+          type: string
+        createdBy:
+          $ref: '#/components/schemas/RecruiterRef'
+
+    Application:
+      type: object
+      required: [id, status, createdAt, updatedAt, candidate, vacancy]
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum: [aplicado, triagem, entrevista, teste, oferta, aprovado, reprovado]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        candidate:
+          $ref: '#/components/schemas/CandidateProfileSummary'
+        vacancy:
+          $ref: '#/components/schemas/ApplicationVacancySummary'
+
+    ApplicationEnvelope:
+      type: object
+      required: [application]
+      properties:
+        application:
+          $ref: '#/components/schemas/Application'
+
+    ApplicationListResponse:
+      type: object
+      required: [applications, pagination]
+      properties:
+        applications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Application'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    ApplicationStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [aplicado, triagem, entrevista, teste, oferta, aprovado, reprovado]
+
+    UserProfileRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        location:
+          type: string
+        headline:
+          type: string
+        summary:
+          type: string
+        skills:
+          type: string
+        experienceYears:
+          type: integer
+          minimum: 0
+        education:
+          type: string
+        portfolioUrl:
+          type: string
+        linkedinUrl:
+          type: string
+        avatarUrl:
+          type: string
+
+    UserProfile:
+      type: object
+      required: [id, email, role, fullName, phone, location, headline, summary, skills, experienceYears, education, portfolioUrl, linkedinUrl, avatarUrl, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [candidate, recruiter]
+        fullName:
+          type: string
+        phone:
+          type: string
+        location:
+          type: string
+        headline:
+          type: string
+        summary:
+          type: string
+        skills:
+          type: string
+        experienceYears:
+          type: integer
+        education:
+          type: string
+        portfolioUrl:
+          type: string
+        linkedinUrl:
+          type: string
+        avatarUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    UserProfileEnvelope:
+      type: object
+      required: [profile]
+      properties:
+        profile:
+          $ref: '#/components/schemas/UserProfile'
+
+    DashboardKpis:
+      type: object
+      required: [totalVacancies, totalApplications]
+      properties:
+        totalVacancies:
+          type: integer
+          format: int64
+        totalApplications:
+          type: integer
+          format: int64
+
+    DashboardFunnelItem:
+      type: object
+      required: [status, label, count]
+      properties:
+        status:
+          type: string
+        label:
+          type: string
+        count:
+          type: integer
+          format: int64
+
+    DashboardVacancyItem:
+      type: object
+      required: [vacancyId, title, count]
+      properties:
+        vacancyId:
+          type: integer
+        title:
+          type: string
+        count:
+          type: integer
+          format: int64
+
+    DashboardTimelineItem:
+      type: object
+      required: [day, count]
+      properties:
+        day:
+          type: string
+          format: date
+        count:
+          type: integer
+          format: int64
+
+    DashboardResponse:
+      type: object
+      required: [kpis, funnel, byVacancy, timelineDays]
+      properties:
+        kpis:
+          $ref: '#/components/schemas/DashboardKpis'
+        funnel:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardFunnelItem'
+        byVacancy:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardVacancyItem'
+        timelineDays:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardTimelineItem'

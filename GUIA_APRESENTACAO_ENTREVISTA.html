@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guia de Apresentação — Projeto Recrutamento & Seleção</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131a2f;
+      --muted: #9fb0d0;
+      --text: #eaf0ff;
+      --accent: #4f8cff;
+      --ok: #24c08d;
+      --line: #2a3557;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #090e1c 0%, #0f1730 100%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 32px;
+    }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.15rem; margin-top: 6px; }
+    p { margin: 8px 0; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      background: rgba(79, 140, 255, 0.15);
+      border: 1px solid rgba(79, 140, 255, 0.45);
+      color: #bdd3ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    ol { margin: 8px 0 0 18px; padding: 0; }
+    li { margin: 10px 0; }
+    code.inline {
+      background: #0e152a;
+      border: 1px solid #24345e;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #d6e4ff;
+    }
+    pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0a1226;
+      border: 1px solid #213159;
+      overflow-x: auto;
+      color: #d9e6ff;
+    }
+    .ok {
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .urls a { color: #9ec2ff; text-decoration: none; }
+    .urls a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">Guia rápido para entrevista</span>
+      <h1>Projeto Recrutamento &amp; Seleção — Passo a passo de execução</h1>
+      <p>Use este roteiro para subir o projeto, validar funcionamento e apresentar com segurança para o entrevistador.</p>
+      <p class="small">Ambiente alvo: Windows + PowerShell + Docker Desktop</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>1) Ir para a pasta do projeto e validar Docker</h2>
+        <pre><code class="language-powershell">Set-Location "c:\Users\Danilo Alves de Souz\Projeto-Recrutamento-Selecao"
+docker version</code></pre>
+        <p>Se der erro no <code class="inline">docker version</code>, abra o Docker Desktop e execute o comando novamente.</p>
+      </article>
+
+      <article class="card">
+        <h2>2) Subir toda a stack (backend + frontend + banco)</h2>
+        <pre><code class="language-powershell">Set-Location "c:\Users\Danilo Alves de Souz\Projeto-Recrutamento-Selecao"
+docker compose --profile dev up -d --build
+docker compose --profile dev ps</code></pre>
+        <p class="ok">Esperado: containers em status Up/Running.</p>
+      </article>
+
+      <article class="card urls">
+        <h2>3) URLs da demonstração</h2>
+        <ul>
+          <li>Frontend: <a href="http://localhost:5173">http://localhost:5173</a></li>
+          <li>Backend API: <a href="http://localhost:8081/api">http://localhost:8081/api</a></li>
+          <li>Health check: <a href="http://localhost:8081/health">http://localhost:8081/health</a></li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>4) Validar API rapidamente antes de apresentar</h2>
+        <pre><code class="language-powershell">Invoke-RestMethod -Uri "http://localhost:8081/health"</code></pre>
+        <p class="ok">Esperado: resposta de saúde da API.</p>
+      </article>
+
+      <article class="card">
+        <h2>5) Rodar testes do frontend (qualidade técnica)</h2>
+        <pre><code class="language-powershell">Set-Location "c:\Users\Danilo Alves de Souz\Projeto-Recrutamento-Selecao\frontend"
+npm run test
+npm run test:coverage</code></pre>
+        <p>Mostra que a aplicação está validada com testes unitários e relatório de cobertura.</p>
+      </article>
+
+      <article class="card">
+        <h2>6) Abrir relatório de cobertura em HTML</h2>
+        <p>Arquivo gerado:</p>
+        <pre><code class="language-text">frontend/coverage-unit/index.html</code></pre>
+      </article>
+
+      <article class="card">
+        <h2>7) Encerrar ambiente após a apresentação</h2>
+        <pre><code class="language-powershell">Set-Location "c:\Users\Danilo Alves de Souz\Projeto-Recrutamento-Selecao"
+docker compose --profile dev down</code></pre>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

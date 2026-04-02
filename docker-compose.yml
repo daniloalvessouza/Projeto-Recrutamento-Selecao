@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: recrutamento_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: recrutamento
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d recrutamento"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    container_name: recrutamento_backend
+    environment:
+      APP_PORT: 8080
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: recrutamento
+      JWT_SECRET: troque-esta-chave
+      CORS_ORIGIN: http://localhost:5173
+      COOKIE_NAME: recrutamento_token
+      COOKIE_SECURE: "false"
+      SEED_ENABLED: "true"
+      EMAIL_VERIFICATION_CODE_TTL_MINUTES: "10"
+      EMAIL_VERIFICATION_DEBUG: "true"
+      SMTP_HOST: ""
+      SMTP_PORT: "587"
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      SMTP_FROM: ""
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: recrutamento_frontend_dev
+    environment:
+      VITE_API_URL: http://localhost:8081/api
+    ports:
+      - "5173:5173"
+    profiles:
+      - dev
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend_prod:
+    build:
+      context: ./frontend
+    container_name: recrutamento_frontend_prod
+    environment:
+      VITE_API_URL: http://localhost:8081/api
+    ports:
+      - "5173:5173"
+    profiles:
+      - prod
+    command: ["sh", "-c", "npm run build; npm run preview -- --host 0.0.0.0 --port 5173"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

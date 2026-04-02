@@ -1,0 +1,2753 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>config: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">recrutamento-backend/internal/config/env.go (89.5%)</option>
+				
+				<option value="file1">recrutamento-backend/internal/database/db.go (0.0%)</option>
+				
+				<option value="file2">recrutamento-backend/internal/database/migrations.go (53.8%)</option>
+				
+				<option value="file3">recrutamento-backend/internal/database/seed.go (89.9%)</option>
+				
+				<option value="file4">recrutamento-backend/internal/handlers/application_handler.go (89.1%)</option>
+				
+				<option value="file5">recrutamento-backend/internal/handlers/auth_handler.go (81.6%)</option>
+				
+				<option value="file6">recrutamento-backend/internal/handlers/dashboard_handler.go (97.8%)</option>
+				
+				<option value="file7">recrutamento-backend/internal/handlers/pagination.go (93.8%)</option>
+				
+				<option value="file8">recrutamento-backend/internal/handlers/role_guard.go (80.0%)</option>
+				
+				<option value="file9">recrutamento-backend/internal/handlers/user_profile_handler.go (84.0%)</option>
+				
+				<option value="file10">recrutamento-backend/internal/handlers/vacancy_handler.go (85.3%)</option>
+				
+				<option value="file11">recrutamento-backend/internal/middleware/auth.go (80.6%)</option>
+				
+				<option value="file12">recrutamento-backend/internal/middleware/rate_limit.go (95.7%)</option>
+				
+				<option value="file13">recrutamento-backend/internal/middleware/request_logger.go (91.7%)</option>
+				
+				<option value="file14">recrutamento-backend/main.go (84.9%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package config
+
+import (
+        "os"
+        "strconv"
+
+        "github.com/joho/godotenv"
+)
+
+type Env struct {
+        Port       string
+        DBHost     string
+        DBPort     string
+        DBUser     string
+        DBPassword string
+        DBName     string
+        JWTSecret  string
+        CORSOrigin string
+        CookieName string
+        CookieSecure bool
+        RateLimitEnabled bool
+        RateLimitRequests int
+        RateLimitWindowSeconds int
+        SeedEnabled bool
+        SMTPHost string
+        SMTPPort string
+        SMTPUser string
+        SMTPPass string
+        SMTPFrom string
+        EmailVerificationCodeTTLMinutes int
+        EmailVerificationDebug bool
+}
+
+func LoadEnv() Env <span class="cov1" title="1">{
+        _ = godotenv.Load()
+
+        return Env{
+                Port:       getOrDefault("APP_PORT", "8080"),
+                DBHost:     getOrDefault("DB_HOST", "localhost"),
+                DBPort:     getOrDefault("DB_PORT", "5432"),
+                DBUser:     getOrDefault("DB_USER", "postgres"),
+                DBPassword: getOrDefault("DB_PASSWORD", "postgres"),
+                DBName:     getOrDefault("DB_NAME", "recrutamento"),
+                JWTSecret:  getOrDefault("JWT_SECRET", "troque-esta-chave"),
+                CORSOrigin: getOrDefault("CORS_ORIGIN", "http://localhost:5173"),
+                CookieName: getOrDefault("COOKIE_NAME", "recrutamento_token"),
+                CookieSecure: getBoolOrDefault("COOKIE_SECURE", false),
+                RateLimitEnabled: getBoolOrDefault("RATE_LIMIT_ENABLED", true),
+                RateLimitRequests: getIntOrDefault("RATE_LIMIT_REQUESTS", 120),
+                RateLimitWindowSeconds: getIntOrDefault("RATE_LIMIT_WINDOW_SECONDS", 60),
+                SeedEnabled: getBoolOrDefault("SEED_ENABLED", false),
+                SMTPHost: getOrDefault("SMTP_HOST", ""),
+                SMTPPort: getOrDefault("SMTP_PORT", "587"),
+                SMTPUser: getOrDefault("SMTP_USER", ""),
+                SMTPPass: getOrDefault("SMTP_PASS", ""),
+                SMTPFrom: getOrDefault("SMTP_FROM", ""),
+                EmailVerificationCodeTTLMinutes: getIntOrDefault("EMAIL_VERIFICATION_CODE_TTL_MINUTES", 10),
+                EmailVerificationDebug: getBoolOrDefault("EMAIL_VERIFICATION_DEBUG", false),
+        }
+}</span>
+
+func getOrDefault(key, fallback string) string <span class="cov10" title="16">{
+        if value, ok := os.LookupEnv(key); ok &amp;&amp; value != "" </span><span class="cov9" title="15">{
+                return value
+        }</span>
+        <span class="cov1" title="1">return fallback</span>
+}
+
+func getBoolOrDefault(key string, fallback bool) bool <span class="cov6" title="6">{
+        value, ok := os.LookupEnv(key)
+        if !ok || value == "" </span><span class="cov0" title="0">{
+                return fallback
+        }</span>
+
+        <span class="cov6" title="6">parsed, err := strconv.ParseBool(value)
+        if err != nil </span><span class="cov1" title="1">{
+                return fallback
+        }</span>
+
+        <span class="cov6" title="5">return parsed</span>
+}
+
+func getIntOrDefault(key string, fallback int) int <span class="cov6" title="5">{
+        value, ok := os.LookupEnv(key)
+        if !ok || value == "" </span><span class="cov0" title="0">{
+                return fallback
+        }</span>
+
+        <span class="cov6" title="5">parsed, err := strconv.Atoi(value)
+        if err != nil </span><span class="cov1" title="1">{
+                return fallback
+        }</span>
+
+        <span class="cov5" title="4">return parsed</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package database
+
+import (
+        "fmt"
+        "log"
+
+        "recrutamento-backend/internal/config"
+
+        "gorm.io/driver/postgres"
+        "gorm.io/gorm"
+)
+
+func Connect(env config.Env) *gorm.DB <span class="cov0" title="0">{
+        dsn := fmt.Sprintf(
+                "host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=America/Sao_Paulo",
+                env.DBHost,
+                env.DBUser,
+                env.DBPassword,
+                env.DBName,
+                env.DBPort,
+        )
+
+        db, err := gorm.Open(postgres.Open(dsn), &amp;gorm.Config{})
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("erro ao conectar no banco: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">if err := RunMigrations(db); err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("erro ao migrar banco: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">return db</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package database
+
+import (
+        "recrutamento-backend/internal/models"
+
+        "github.com/go-gormigrate/gormigrate/v2"
+        "gorm.io/gorm"
+)
+
+func RunMigrations(db *gorm.DB) error <span class="cov10" title="25">{
+        migration := gormigrate.New(db, gormigrate.DefaultOptions, []*gormigrate.Migration{
+                {
+                        ID: "2026040101_create_users",
+                        Migrate: func(tx *gorm.DB) error </span><span class="cov10" title="25">{
+                                return tx.AutoMigrate(&amp;models.User{})
+                        }</span>,
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return tx.Migrator().DropTable(&amp;models.User{})
+                        }</span>,
+                },
+                {
+                        ID: "2026040102_create_vacancies",
+                        Migrate: func(tx *gorm.DB) error <span class="cov10" title="25">{
+                                return tx.AutoMigrate(&amp;models.Vacancy{})
+                        }</span>,
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return tx.Migrator().DropTable(&amp;models.Vacancy{})
+                        }</span>,
+                },
+                {
+                        ID: "2026040103_create_applications",
+                        Migrate: func(tx *gorm.DB) error <span class="cov10" title="25">{
+                                return tx.AutoMigrate(&amp;models.Application{})
+                        }</span>,
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return tx.Migrator().DropTable(&amp;models.Application{})
+                        }</span>,
+                },
+                {
+                        ID: "2026040104_add_user_role",
+                        Migrate: func(tx *gorm.DB) error <span class="cov10" title="25">{
+                                if err := tx.AutoMigrate(&amp;models.User{}); err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+
+                                <span class="cov10" title="25">return tx.Model(&amp;models.User{}).
+                                        Where("role = '' OR role IS NULL").
+                                        Update("role", "candidate").Error</span>
+                        },
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return nil
+                        }</span>,
+                },
+                {
+                        ID: "2026040105_add_user_profile_fields",
+                        Migrate: func(tx *gorm.DB) error <span class="cov10" title="25">{
+                                return tx.AutoMigrate(&amp;models.User{})
+                        }</span>,
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return nil
+                        }</span>,
+                },
+                {
+                        ID: "2026040201_add_user_avatar_url",
+                        Migrate: func(tx *gorm.DB) error <span class="cov10" title="25">{
+                                return tx.AutoMigrate(&amp;models.User{})
+                        }</span>,
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return nil
+                        }</span>,
+                },
+                {
+                        ID: "2026040202_add_vacancy_status",
+                        Migrate: func(tx *gorm.DB) error <span class="cov10" title="25">{
+                                if err := tx.AutoMigrate(&amp;models.Vacancy{}); err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+
+                                <span class="cov10" title="25">return tx.Model(&amp;models.Vacancy{}).
+                                        Where("status = '' OR status IS NULL").
+                                        Update("status", "aberta").Error</span>
+                        },
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return nil
+                        }</span>,
+                },
+                {
+                        ID: "2026040203_add_user_email_verification_fields",
+                        Migrate: func(tx *gorm.DB) error <span class="cov10" title="25">{
+                                if err := tx.AutoMigrate(&amp;models.User{}); err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+
+                                <span class="cov10" title="25">return tx.Model(&amp;models.User{}).
+                                        Where("email_verified = ?", false).
+                                        Update("email_verified", true).Error</span>
+                        },
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return nil
+                        }</span>,
+                },
+                {
+                        ID: "2026040204_add_user_password_reset_fields",
+                        Migrate: func(tx *gorm.DB) error <span class="cov10" title="25">{
+                                return tx.AutoMigrate(&amp;models.User{})
+                        }</span>,
+                        Rollback: func(tx *gorm.DB) error <span class="cov0" title="0">{
+                                return nil
+                        }</span>,
+                },
+        })
+
+        <span class="cov10" title="25">return migration.Migrate()</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package database
+
+import (
+        "fmt"
+        "log/slog"
+        "os"
+
+        "recrutamento-backend/internal/models"
+
+        "golang.org/x/crypto/bcrypt"
+        "gorm.io/gorm"
+)
+
+var seedLogger = slog.New(slog.NewJSONHandler(os.Stdout, nil))
+
+type seedUser struct {
+        email           string
+        password        string
+        role            string
+        fullName        string
+        phone           string
+        location        string
+        headline        string
+        summary         string
+        skills          string
+        experienceYears int
+        education       string
+        portfolioURL    string
+        linkedinURL     string
+        avatarURL       string
+}
+
+var defaultRecruiter = seedUser{email: "recruiter@demo.com", password: "demo123456", role: "recruiter", fullName: "Recrutador Demo"}
+var defaultRecruiterTwo = seedUser{email: "recruiter2@demo.com", password: "demo123456", role: "recruiter", fullName: "Recrutador Dois"}
+var defaultCandidate = seedUser{
+        email:           "candidate@demo.com",
+        password:        "demo123456",
+        role:            "candidate",
+        fullName:        "Candidato Demo",
+        phone:           "+55 11 98888-1000",
+        location:        "Sao Paulo, SP",
+        headline:        "Desenvolvedor Full Stack",
+        summary:         "Profissional com foco em React, Go e arquitetura de APIs escalaveis.",
+        skills:          "Go, React, TypeScript, PostgreSQL, Docker, GitHub Actions",
+        experienceYears: 4,
+        education:       "Bacharelado em Ciencia da Computacao - USP",
+        portfolioURL:    "https://portfolio-demo.dev",
+        linkedinURL:     "https://www.linkedin.com/in/candidato-demo",
+        avatarURL:       "https://i.pravatar.cc/300?img=11",
+}
+
+var additionalCandidates = []seedUser{
+        {
+                email:           "ana.souza@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Ana Souza",
+                phone:           "+55 11 98888-1001",
+                location:        "Sao Paulo, SP",
+                headline:        "Frontend Engineer React",
+                summary:         "Engenheira de software com experiencia em interfaces acessiveis e de alta performance.",
+                skills:          "React, TypeScript, Vite, Cypress, Tailwind CSS, Figma",
+                experienceYears: 3,
+                education:       "Tecnologo em Analise e Desenvolvimento de Sistemas - FIAP",
+                portfolioURL:    "https://anasouza.dev",
+                linkedinURL:     "https://www.linkedin.com/in/anasouza-dev",
+                avatarURL:       "https://i.pravatar.cc/300?img=12",
+        },
+        {
+                email:           "bruno.lima@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Bruno Lima",
+                phone:           "+55 21 97777-2002",
+                location:        "Rio de Janeiro, RJ",
+                headline:        "Backend Engineer Go",
+                summary:         "Especialista em APIs REST, mensageria e modelagem de dados em ambientes distribuidos.",
+                skills:          "Go, PostgreSQL, Redis, RabbitMQ, Docker, Kubernetes",
+                experienceYears: 5,
+                education:       "Bacharelado em Sistemas de Informacao - UFRJ",
+                portfolioURL:    "https://brunolima.dev",
+                linkedinURL:     "https://www.linkedin.com/in/bruno-lima-go",
+                avatarURL:       "https://i.pravatar.cc/300?img=13",
+        },
+        {
+                email:           "carla.mendes@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Carla Mendes",
+                phone:           "+55 31 96666-3003",
+                location:        "Belo Horizonte, MG",
+                headline:        "Fullstack Developer",
+                summary:         "Atua no ciclo completo de produto com foco em entrega continua e qualidade de codigo.",
+                skills:          "Node.js, React, TypeScript, PostgreSQL, Jest, Docker",
+                experienceYears: 4,
+                education:       "Engenharia de Software - PUC Minas",
+                portfolioURL:    "https://carlamendes.dev",
+                linkedinURL:     "https://www.linkedin.com/in/carla-mendes-tech",
+                avatarURL:       "https://i.pravatar.cc/300?img=14",
+        },
+        {
+                email:           "diego.oliveira@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Diego Oliveira",
+                phone:           "+55 41 95555-4004",
+                location:        "Curitiba, PR",
+                headline:        "DevOps / SRE",
+                summary:         "Profissional de infraestrutura focado em observabilidade, confiabilidade e automacao.",
+                skills:          "AWS, Terraform, Kubernetes, Prometheus, Grafana, GitHub Actions",
+                experienceYears: 6,
+                education:       "Bacharelado em Engenharia da Computacao - UTFPR",
+                portfolioURL:    "https://diegooliveira.dev",
+                linkedinURL:     "https://www.linkedin.com/in/diego-oliveira-sre",
+                avatarURL:       "https://i.pravatar.cc/300?img=15",
+        },
+        {
+                email:           "elisa.rocha@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Elisa Rocha",
+                phone:           "+55 51 94444-5005",
+                location:        "Porto Alegre, RS",
+                headline:        "QA Automation Engineer",
+                summary:         "Especialista em automacao de testes, qualidade de software e cobertura end-to-end.",
+                skills:          "Cypress, Playwright, Jest, TypeScript, CI/CD, Test Strategy",
+                experienceYears: 5,
+                education:       "Sistemas para Internet - IFRS",
+                portfolioURL:    "https://elisarocha.dev",
+                linkedinURL:     "https://www.linkedin.com/in/elisa-rocha-qa",
+                avatarURL:       "https://i.pravatar.cc/300?img=16",
+        },
+        {
+                email:           "felipe.costa@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Felipe Costa",
+                phone:           "+55 11 93333-6006",
+                location:        "Campinas, SP",
+                headline:        "Data Engineer",
+                summary:         "Construcao de pipelines de dados e plataformas analiticas para tomada de decisao.",
+                skills:          "Python, SQL, Airflow, dbt, BigQuery, AWS Glue",
+                experienceYears: 4,
+                education:       "Ciencia de Dados - Unicamp",
+                portfolioURL:    "https://felipecosta.dev",
+                linkedinURL:     "https://www.linkedin.com/in/felipe-costa-data",
+                avatarURL:       "https://i.pravatar.cc/300?img=17",
+        },
+        {
+                email:           "gabriela.almeida@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Gabriela Almeida",
+                phone:           "+55 85 92222-7007",
+                location:        "Fortaleza, CE",
+                headline:        "Product Engineer",
+                summary:         "Integra tecnologia e negocio para construir produtos digitais orientados a impacto.",
+                skills:          "React, Node.js, Product Discovery, A/B Testing, Analytics",
+                experienceYears: 3,
+                education:       "Engenharia de Computacao - UFC",
+                portfolioURL:    "https://gabrielalmeida.dev",
+                linkedinURL:     "https://www.linkedin.com/in/gabriela-almeida-product",
+                avatarURL:       "https://i.pravatar.cc/300?img=18",
+        },
+        {
+                email:           "henrique.nunes@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Henrique Nunes",
+                phone:           "+55 27 91111-8008",
+                location:        "Vitoria, ES",
+                headline:        "Mobile Engineer Flutter",
+                summary:         "Desenvolvedor mobile com experiencia em apps multiplataforma e arquitetura limpa.",
+                skills:          "Flutter, Dart, Firebase, REST API, Clean Architecture",
+                experienceYears: 4,
+                education:       "Sistemas de Informacao - UFES",
+                portfolioURL:    "https://henriquenunes.dev",
+                linkedinURL:     "https://www.linkedin.com/in/henrique-nunes-mobile",
+                avatarURL:       "https://i.pravatar.cc/300?img=19",
+        },
+        {
+                email:           "isabela.freitas@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Isabela Freitas",
+                phone:           "+55 71 90000-9009",
+                location:        "Salvador, BA",
+                headline:        "Cloud Security Engineer",
+                summary:         "Especialista em seguranca de cloud com foco em postura, compliance e resposta a incidentes.",
+                skills:          "AWS Security, IAM, Terraform, SIEM, DevSecOps",
+                experienceYears: 6,
+                education:       "Redes de Computadores - IFBA",
+                portfolioURL:    "https://isabelafreitas.dev",
+                linkedinURL:     "https://www.linkedin.com/in/isabela-freitas-security",
+                avatarURL:       "https://i.pravatar.cc/300?img=20",
+        },
+        {
+                email:           "joao.pereira@demo.com",
+                password:        "demo123456",
+                role:            "candidate",
+                fullName:        "Joao Pereira",
+                phone:           "+55 62 98888-1010",
+                location:        "Goiania, GO",
+                headline:        "Backend Java/Go Developer",
+                summary:         "Experiencia com sistemas transacionais e integracoes em larga escala.",
+                skills:          "Java, Go, Spring Boot, PostgreSQL, Kafka, Docker",
+                experienceYears: 5,
+                education:       "Ciencia da Computacao - UFG",
+                portfolioURL:    "https://joaopereira.dev",
+                linkedinURL:     "https://www.linkedin.com/in/joao-pereira-backend",
+                avatarURL:       "https://i.pravatar.cc/300?img=21",
+        },
+}
+
+var vacancy35CandidateEmails = []string{
+        "candidate@demo.com",
+        "ana.souza@demo.com",
+        "bruno.lima@demo.com",
+        "carla.mendes@demo.com",
+        "diego.oliveira@demo.com",
+}
+
+var recruiterTwoCandidateEmails = []string{
+        "candidate@demo.com",
+        "ana.souza@demo.com",
+        "bruno.lima@demo.com",
+        "carla.mendes@demo.com",
+        "diego.oliveira@demo.com",
+        "elisa.rocha@demo.com",
+}
+
+var recruiterTwoExactVacancyCandidateEmails = []string{
+        "candidate@demo.com",
+        "ana.souza@demo.com",
+        "bruno.lima@demo.com",
+        "carla.mendes@demo.com",
+        "diego.oliveira@demo.com",
+}
+
+func Seed(db *gorm.DB) <span class="cov2" title="2">{
+        seedLogger.Info("seed: iniciando carga de dados de exemplo")
+
+        recruiter := ensureUser(db, defaultRecruiter)
+        recruiterTwo := ensureUser(db, defaultRecruiterTwo)
+        candidate := ensureUser(db, defaultCandidate)
+        createdCandidates := make([]models.User, 0, len(additionalCandidates)+1)
+        createdCandidates = append(createdCandidates, candidate)
+        for _, candidateSeed := range additionalCandidates </span><span class="cov6" title="20">{
+                createdCandidates = append(createdCandidates, ensureUser(db, candidateSeed))
+        }</span>
+
+        <span class="cov2" title="2">vacancies := []models.Vacancy{
+                {
+                        Title:       "Engenheiro(a) de Software Backend",
+                        Description: "Desenvolvedor(a) Go/Python para construcao de APIs REST e microsservicos.\n\nTecnologias: Go, Python, PostgreSQL, Redis, Docker, Kubernetes\nExperiencia minima: 3-5 anos\nSalario: R$ 10.000 - R$ 16.000/mes\n\nResponsabilidades:\n- Arquitetar e desenvolver microsservicos escalaveis\n- Otimizar performance de APIs\n- Implementar CI/CD com GitHub Actions\n- Colaborar com times cross-funcionais\n\nBeneficios:\n- Vale refeicao e transporte\n- Plano de saude completo\n- Desenvolvimento continuo",
+                        Location:    "Sao Paulo, SP",
+                        WorkModel:   "hibrido",
+                        CreatedByID: recruiter.ID,
+                },
+                {
+                        Title:       "Desenvolvedor(a) Frontend React",
+                        Description: "Profissional apaixonado(a) por interfaces reativas e acessibilidade.\n\nTecnologias: React, TypeScript, Vite, Tailwind CSS, Jest, Cypress\nExperiencia minima: 2-4 anos\nSalario: R$ 8.000 - R$ 14.000/mes\n\nO que buscamos:\n- Experiencia solida em React e TypeScript\n- Boas praticas em testes E2E\n- Atencao com acessibilidade (WCAG)\n- Versionamento com Git\n\nDiferenciais:\n- GraphQL\n- Testes de performancia\n- Design System",
+                        Location:    "Rio de Janeiro, RJ",
+                        WorkModel:   "remoto",
+                        CreatedByID: recruiter.ID,
+                },
+                {
+                        Title:       "Tech Lead Fullstack",
+                        Description: "Lideranca tecnica de time de produto de alto desempenho.\n\nTecnologias: Go, React, TypeScript, PostgreSQL, Docker, AWS\nExperiencia minima: 5+ anos\nSalario: R$ 18.000 - R$ 28.000/mes\n\nAtribuicoes:\n- Arquitetura de sistemas escalaveis\n- Mentoria e desenvolvimento de engenheiros\n- Code reviews e padroes de qualidade\n- Planejamento tecnico com product\n- Decisoes sobre stack e infraestrutura\n\nDiferenciais:\n- Experiencia em startups\n- Conhecimento de metodologias agiles",
+                        Location:    "Belo Horizonte, MG",
+                        WorkModel:   "presencial",
+                        CreatedByID: recruiter.ID,
+                },
+                {
+                        Title:       "Analista DevOps / SRE",
+                        Description: "Especialista em infraestrutura, observabilidade e confiabilidade.\n\nTecnologias: Docker, Kubernetes, GitHub Actions, Terraform, Prometheus, Grafana\nExperiencia minima: 3-4 anos\nSalario: R$ 12.000 - R$ 18.000/mes\n\nResponsabilidades:\n- Gerenciar infraestrutura em cloud (AWS/GCP/Azure)\n- Implementar CI/CD e automacao\n- Monitoramento e alertas\n- Disaster recovery e backup\n- Otimizacao de custos\n\nPreferencial:\n- Experiencia com Kubernetes\n- Scripting em Python/Bash\n- Infrastructure as Code",
+                        Location:    "Remoto",
+                        WorkModel:   "remoto",
+                        CreatedByID: recruiter.ID,
+                },
+                {
+                        Title:       "Estagio em Desenvolvimento de Software",
+                        Description: "Oportunidade de aprendizado pratico para estudantes de TI.\n\nTecnologias: Go, React, TypeScript, PostgreSQL, Docker\nDuracao: 6-12 meses\nBolsa: R$ 2.000 - R$ 3.500/mes\n\nO que voce vai aprender:\n- Desenvolvimento full-stack profissional\n- Boas praticas de engenharia\n- Trabalho em equipe agil\n- Git, Docker e testing\n\nRequisitos:\n- Cursando Ciencia da Computacao ou Engenharia\n- Vontade de aprender\n- Disponibilidade 20h/semana minimo\n\nBeneficios:\n- Mentoria individual\n- Certificado ao fim do programa",
+                        Location:    "Sao Paulo, SP",
+                        WorkModel:   "hibrido",
+                        CreatedByID: recruiter.ID,
+                },
+        }
+
+        vacancies = append(vacancies, buildAdditionalVacancies(recruiter.ID)...)
+
+        var createdVacancies []models.Vacancy
+        for _, v := range vacancies </span><span class="cov9" title="90">{
+                vacancy := ensureVacancy(db, v)
+                createdVacancies = append(createdVacancies, vacancy)
+        }</span>
+
+        <span class="cov2" title="2">recruiterTwoVacancies := buildSecondRecruiterVacancies(recruiterTwo.ID)
+        createdRecruiterTwoVacancies := make([]models.Vacancy, 0, len(recruiterTwoVacancies))
+        for _, v := range recruiterTwoVacancies </span><span class="cov7" title="30">{
+                vacancy := ensureVacancy(db, v)
+                createdRecruiterTwoVacancies = append(createdRecruiterTwoVacancies, vacancy)
+        }</span>
+
+        // candidatos demo se candidatam em vagas iniciais com etapas variadas
+        <span class="cov2" title="2">stages := []string{"aplicado", "triagem", "entrevista", "teste", "oferta"}
+        for idx, seededCandidate := range createdCandidates </span><span class="cov6" title="22">{
+                maxApplications := 2
+                if idx == 0 </span><span class="cov2" title="2">{
+                        maxApplications = 3
+                }</span>
+
+                <span class="cov6" title="22">for i := 0; i &lt; maxApplications; i++ </span><span class="cov7" title="46">{
+                        if i &gt;= len(createdVacancies) </span><span class="cov0" title="0">{
+                                break</span>
+                        }
+                        <span class="cov7" title="46">ensureApplication(db, seededCandidate.ID, createdVacancies[i].ID, stages[(idx+i)%len(stages)])</span>
+                }
+        }
+
+        <span class="cov2" title="2">seedVacancyWithSpecificCandidates(db, recruiter.ID, "Platform Engineer Lead - Porto Alegre, RS", createdCandidates, vacancy35CandidateEmails)
+        seedCandidateApplicationsForVacancies(db, createdRecruiterTwoVacancies, createdCandidates, recruiterTwoCandidateEmails)
+        seedVacancyWithExactCandidates(db, recruiterTwo.ID, "[R2] Solutions Architect - Manaus, AM", createdCandidates, recruiterTwoExactVacancyCandidateEmails)
+
+        seedLogger.Info("seed: dados de exemplo carregados com sucesso",
+                slog.String("recruiter", defaultRecruiter.email),
+                slog.String("recruiter2", defaultRecruiterTwo.email),
+                slog.String("candidate", defaultCandidate.email),
+                slog.Int("candidatos", len(createdCandidates)),
+                slog.Int("vagas", len(createdVacancies)+len(createdRecruiterTwoVacancies)),
+                slog.Int("vagas_recruiter2", len(createdRecruiterTwoVacancies)),
+        )</span>
+}
+
+func ensureUser(db *gorm.DB, u seedUser) models.User <span class="cov6" title="28">{
+        var user models.User
+        if err := db.Where("email = ?", u.email).First(&amp;user).Error; err == nil </span><span class="cov5" title="13">{
+                updates := map[string]any{
+                        "role":             u.role,
+                        "email_verified":   true,
+                        "full_name":        u.fullName,
+                        "phone":            u.phone,
+                        "location":         u.location,
+                        "headline":         u.headline,
+                        "summary":          u.summary,
+                        "skills":           u.skills,
+                        "experience_years": u.experienceYears,
+                        "education":        u.education,
+                        "portfolio_url":    u.portfolioURL,
+                        "linkedin_url":     u.linkedinURL,
+                        "avatar_url":       u.avatarURL,
+                }
+                db.Model(&amp;user).Updates(updates)
+                db.First(&amp;user, user.ID)
+                return user
+        }</span>
+
+        <span class="cov5" title="15">hash, err := bcrypt.GenerateFromPassword([]byte(u.password), bcrypt.DefaultCost)
+        if err != nil </span><span class="cov0" title="0">{
+                seedLogger.Error("seed: erro ao gerar hash de senha", slog.String("email", u.email), slog.String("error", err.Error()))
+                return user
+        }</span>
+
+        <span class="cov5" title="15">user = models.User{
+                Email:           u.email,
+                Role:            u.role,
+                EmailVerified:   true,
+                FullName:        u.fullName,
+                Phone:           u.phone,
+                Location:        u.location,
+                Headline:        u.headline,
+                Summary:         u.summary,
+                Skills:          u.skills,
+                ExperienceYears: u.experienceYears,
+                Education:       u.education,
+                PortfolioURL:    u.portfolioURL,
+                LinkedinURL:     u.linkedinURL,
+                AvatarURL:       u.avatarURL,
+                PasswordHash:    string(hash),
+        }
+        if err := db.Create(&amp;user).Error; err != nil </span><span class="cov0" title="0">{
+                seedLogger.Error("seed: erro ao criar usuário", slog.String("email", u.email), slog.String("error", err.Error()))
+        }</span>
+
+        <span class="cov5" title="15">return user</span>
+}
+
+func ensureVacancy(db *gorm.DB, v models.Vacancy) models.Vacancy <span class="cov9" title="121">{
+        var existing models.Vacancy
+        if err := db.Where("title = ? AND created_by_id = ?", v.Title, v.CreatedByID).First(&amp;existing).Error; err == nil </span><span class="cov8" title="60">{
+                return existing
+        }</span>
+
+        <span class="cov8" title="61">if err := db.Create(&amp;v).Error; err != nil </span><span class="cov0" title="0">{
+                seedLogger.Error("seed: erro ao criar vaga", slog.String("title", v.Title), slog.String("error", err.Error()))
+        }</span>
+
+        <span class="cov8" title="61">return v</span>
+}
+
+func ensureApplication(db *gorm.DB, userID, vacancyID uint, status string) <span class="cov10" title="152">{
+        var existing models.Application
+        if err := db.Where("user_id = ? AND vacancy_id = ?", userID, vacancyID).First(&amp;existing).Error; err == nil </span><span class="cov8" title="76">{
+                return
+        }</span>
+
+        <span class="cov8" title="76">app := models.Application{UserID: userID, VacancyID: vacancyID, Status: status}
+        if err := db.Create(&amp;app).Error; err != nil </span><span class="cov0" title="0">{
+                seedLogger.Error("seed: erro ao criar candidatura", slog.Any("user_id", userID), slog.Any("vacancy_id", vacancyID), slog.String("error", err.Error()))
+        }</span>
+}
+
+func seedVacancyWithSpecificCandidates(db *gorm.DB, recruiterID uint, vacancyTitle string, candidates []models.User, emails []string) <span class="cov2" title="2">{
+        var targetVacancy models.Vacancy
+        if err := db.Where("title = ? AND created_by_id = ?", vacancyTitle, recruiterID).First(&amp;targetVacancy).Error; err != nil </span><span class="cov0" title="0">{
+                seedLogger.Warn("seed: vaga alvo nao encontrada para vincular candidatos", slog.String("title", vacancyTitle), slog.String("error", err.Error()))
+                return
+        }</span>
+
+        <span class="cov2" title="2">byEmail := make(map[string]models.User, len(candidates))
+        for _, candidate := range candidates </span><span class="cov6" title="22">{
+                byEmail[candidate.Email] = candidate
+        }</span>
+
+        <span class="cov2" title="2">stages := []string{"entrevista", "aplicado", "aplicado", "aplicado", "aplicado"}
+        for idx, email := range emails </span><span class="cov5" title="10">{
+                candidate, found := byEmail[email]
+                if !found </span><span class="cov0" title="0">{
+                        seedLogger.Warn("seed: candidato nao encontrado para vaga alvo", slog.String("email", email), slog.String("title", vacancyTitle))
+                        continue</span>
+                }
+
+                <span class="cov5" title="10">stage := "aplicado"
+                if idx &lt; len(stages) </span><span class="cov5" title="10">{
+                        stage = stages[idx]
+                }</span>
+
+                <span class="cov5" title="10">ensureApplication(db, candidate.ID, targetVacancy.ID, stage)</span>
+        }
+}
+
+func seedCandidateApplicationsForVacancies(db *gorm.DB, vacancies []models.Vacancy, candidates []models.User, emails []string) <span class="cov2" title="3">{
+        if len(vacancies) == 0 || len(candidates) == 0 || len(emails) == 0 </span><span class="cov1" title="1">{
+                return
+        }</span>
+
+        <span class="cov2" title="2">byEmail := make(map[string]models.User, len(candidates))
+        for _, candidate := range candidates </span><span class="cov6" title="22">{
+                byEmail[candidate.Email] = candidate
+        }</span>
+
+        <span class="cov2" title="2">stages := []string{"aplicado", "triagem", "entrevista", "teste", "oferta"}
+        for vacancyIndex, vacancy := range vacancies </span><span class="cov7" title="30">{
+                applicationsPerVacancy := 3
+                if vacancyIndex%5 == 0 </span><span class="cov4" title="6">{
+                        applicationsPerVacancy = 4
+                }</span>
+
+                <span class="cov7" title="30">for i := 0; i &lt; applicationsPerVacancy &amp;&amp; i &lt; len(emails); i++ </span><span class="cov9" title="96">{
+                        email := emails[(vacancyIndex+i)%len(emails)]
+                        candidate, found := byEmail[email]
+                        if !found </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+
+                        <span class="cov9" title="96">stage := stages[(vacancyIndex+i)%len(stages)]
+                        ensureApplication(db, candidate.ID, vacancy.ID, stage)</span>
+                }
+        }
+}
+
+func seedVacancyWithExactCandidates(db *gorm.DB, recruiterID uint, vacancyTitle string, candidates []models.User, emails []string) <span class="cov2" title="2">{
+        var targetVacancy models.Vacancy
+        if err := db.Where("title = ? AND created_by_id = ?", vacancyTitle, recruiterID).First(&amp;targetVacancy).Error; err != nil </span><span class="cov0" title="0">{
+                seedLogger.Warn("seed: vaga alvo exata nao encontrada", slog.String("title", vacancyTitle), slog.String("error", err.Error()))
+                return
+        }</span>
+
+        <span class="cov2" title="2">byEmail := make(map[string]models.User, len(candidates))
+        for _, candidate := range candidates </span><span class="cov6" title="22">{
+                byEmail[candidate.Email] = candidate
+        }</span>
+
+        <span class="cov2" title="2">allowedCandidateIDs := make([]uint, 0, len(emails))
+        stages := []string{"entrevista", "triagem", "teste", "oferta", "aplicado"}
+        for idx, email := range emails </span><span class="cov5" title="10">{
+                candidate, found := byEmail[email]
+                if !found </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                <span class="cov5" title="10">allowedCandidateIDs = append(allowedCandidateIDs, candidate.ID)
+
+                stage := "aplicado"
+                if idx &lt; len(stages) </span><span class="cov5" title="10">{
+                        stage = stages[idx]
+                }</span>
+
+                <span class="cov5" title="10">ensureApplicationWithStatus(db, candidate.ID, targetVacancy.ID, stage)</span>
+        }
+
+        <span class="cov2" title="2">if len(allowedCandidateIDs) &gt; 0 </span><span class="cov2" title="2">{
+                db.Where("vacancy_id = ? AND user_id NOT IN ?", targetVacancy.ID, allowedCandidateIDs).Delete(&amp;models.Application{})
+        }</span>
+}
+
+func ensureApplicationWithStatus(db *gorm.DB, userID, vacancyID uint, status string) <span class="cov5" title="12">{
+        var existing models.Application
+        if err := db.Where("user_id = ? AND vacancy_id = ?", userID, vacancyID).First(&amp;existing).Error; err == nil </span><span class="cov4" title="9">{
+                if existing.Status != status </span><span class="cov3" title="4">{
+                        db.Model(&amp;existing).Update("status", status)
+                }</span>
+                <span class="cov4" title="9">return</span>
+        }
+
+        <span class="cov2" title="3">app := models.Application{UserID: userID, VacancyID: vacancyID, Status: status}
+        if err := db.Create(&amp;app).Error; err != nil </span><span class="cov0" title="0">{
+                seedLogger.Error("seed: erro ao criar candidatura com status", slog.Any("user_id", userID), slog.Any("vacancy_id", vacancyID), slog.String("error", err.Error()))
+        }</span>
+}
+
+func buildAdditionalVacancies(recruiterID uint) []models.Vacancy <span class="cov2" title="3">{
+        titles := []string{
+                "Backend Go Engineer",
+                "Frontend React Engineer",
+                "Fullstack TypeScript Engineer",
+                "Data Engineer",
+                "Mobile Flutter Engineer",
+                "Platform Engineer",
+                "QA Automation Engineer",
+                "Cloud Security Engineer",
+        }
+
+        techStacks := []string{
+                "Go, PostgreSQL, Redis, Docker, Kubernetes",
+                "React, TypeScript, Vite, Cypress, Tailwind CSS",
+                "TypeScript, Node, React, PostgreSQL, Docker",
+                "Python, SQL, Airflow, PostgreSQL, AWS",
+                "Flutter, Dart, Firebase, REST API, CI/CD",
+                "Go, Terraform, Kubernetes, GitHub Actions, Prometheus",
+                "Cypress, Playwright, Jest, TypeScript, GitHub Actions",
+                "AWS, Terraform, Docker, Kubernetes, Python",
+        }
+
+        levels := []string{"Junior", "Pleno", "Senior", "Especialista", "Lead"}
+        locations := []string{"Sao Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR", "Porto Alegre, RS"}
+        workModels := []string{"remoto", "hibrido", "presencial", "remoto", "hibrido"}
+
+        vacancies := make([]models.Vacancy, 0, 40)
+        for i, title := range titles </span><span class="cov6" title="24">{
+                for j, location := range locations </span><span class="cov9" title="120">{
+                        level := levels[(i+j)%len(levels)]
+                        workModel := workModels[j%len(workModels)]
+                        salaryMin := 6000 + (i * 900) + (j * 450)
+                        salaryMax := salaryMin + 3500 + (i * 300)
+
+                        description := fmt.Sprintf(
+                                "Posicao para %s com foco em produto digital e escala.\n\nTecnologias: %s\nExperiencia minima: %s\nSalario: R$ %d - R$ %d/mes\n\nResponsabilidades:\n- Desenvolver features com qualidade\n- Escrever testes automatizados\n- Participar de code reviews\n- Colaborar com produto e design\n\nBeneficios:\n- Plano de saude\n- VR/VA\n- Auxilio home office",
+                                title,
+                                techStacks[i%len(techStacks)],
+                                level,
+                                salaryMin,
+                                salaryMax,
+                        )
+
+                        vacancies = append(vacancies, models.Vacancy{
+                                Title:       fmt.Sprintf("%s %s - %s", title, level, location),
+                                Description: description,
+                                Location:    location,
+                                WorkModel:   workModel,
+                                CreatedByID: recruiterID,
+                        })
+                }</span>
+        }
+
+        <span class="cov2" title="3">return vacancies</span>
+}
+
+func buildSecondRecruiterVacancies(recruiterID uint) []models.Vacancy <span class="cov2" title="3">{
+        titles := []string{
+                "Staff Backend Engineer",
+                "Senior Frontend Engineer",
+                "Site Reliability Engineer",
+                "Data Platform Engineer",
+                "Security Engineer AppSec",
+                "Product Analytics Engineer",
+                "DevEx Engineer",
+                "Mobile Platform Engineer",
+                "AI Integration Engineer",
+                "Machine Learning Engineer",
+                "Cloud Cost Optimization Engineer",
+                "QA Performance Engineer",
+                "Platform Observability Engineer",
+                "Integration Engineer",
+                "Solutions Architect",
+        }
+
+        locations := []string{"Recife, PE", "Florianopolis, SC", "Brasilia, DF", "Goiania, GO", "Manaus, AM"}
+        workModels := []string{"remoto", "hibrido", "presencial", "remoto", "hibrido"}
+        techStacks := []string{
+                "Go, PostgreSQL, Kafka, Docker, Kubernetes",
+                "React, TypeScript, Next.js, Jest, Cypress",
+                "Terraform, AWS, Prometheus, Grafana, ArgoCD",
+                "Python, SQL, Airflow, dbt, BigQuery",
+                "Node.js, Go, OpenAPI, OAuth2, Redis",
+        }
+
+        vacancies := make([]models.Vacancy, 0, len(titles))
+        for i, title := range titles </span><span class="cov7" title="45">{
+                location := locations[i%len(locations)]
+                workModel := workModels[i%len(workModels)]
+                techStack := techStacks[i%len(techStacks)]
+                salaryMin := 9000 + (i * 700)
+                salaryMax := salaryMin + 5500
+
+                description := fmt.Sprintf(
+                        "Vaga para %s com foco em crescimento de produto e estabilidade operacional.\n\nTecnologias: %s\nExperiencia minima: 4+ anos\nSalario: R$ %d - R$ %d/mes\n\nResponsabilidades:\n- Construir e evoluir servicos criticos\n- Melhorar observabilidade e qualidade\n- Atuar com produto e design\n- Apoiar padroes de engenharia\n\nBeneficios:\n- Plano de saude\n- Participacao nos resultados\n- Auxilio educacao",
+                        title,
+                        techStack,
+                        salaryMin,
+                        salaryMax,
+                )
+
+                vacancies = append(vacancies, models.Vacancy{
+                        Title:       fmt.Sprintf("[R2] %s - %s", title, location),
+                        Description: description,
+                        Location:    location,
+                        WorkModel:   workModel,
+                        CreatedByID: recruiterID,
+                })
+        }</span>
+
+        <span class="cov2" title="3">return vacancies</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package handlers
+
+import (
+        "errors"
+        "net/http"
+        "strings"
+
+        "recrutamento-backend/internal/models"
+
+        "github.com/gin-gonic/gin"
+        "gorm.io/gorm"
+)
+
+var allowedApplicationStatuses = map[string]struct{}{
+        "aplicado":   {},
+        "triagem":    {},
+        "entrevista": {},
+        "teste":      {},
+        "oferta":     {},
+        "aprovado":   {},
+        "reprovado":  {},
+}
+
+type ApplicationHandler struct {
+        db *gorm.DB
+}
+
+type updateApplicationStatusRequest struct {
+        Status string `json:"status" binding:"required"`
+}
+
+func NewApplicationHandler(db *gorm.DB) ApplicationHandler <span class="cov10" title="11">{
+        return ApplicationHandler{db: db}
+}</span>
+
+func (h ApplicationHandler) Apply(ctx *gin.Context) <span class="cov8" title="7">{
+        if !isCurrentUserRole(h.db, ctx, "candidate") </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas candidatos podem se candidatar"})
+                return
+        }</span>
+
+        <span class="cov8" title="7">userID := getUserIDFromContext(ctx)
+
+        var vacancy models.Vacancy
+        if err := h.db.First(&amp;vacancy, ctx.Param("id")).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "vaga não encontrada"})
+                return
+        }</span>
+
+        <span class="cov7" title="6">if vacancy.CreatedByID == userID </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "você não pode se candidatar à sua própria vaga"})
+                return
+        }</span>
+
+        <span class="cov7" title="5">application := models.Application{
+                UserID:    userID,
+                VacancyID: vacancy.ID,
+                Status:    "aplicado",
+        }
+
+        if err := h.db.Create(&amp;application).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusConflict, gin.H{"error": "você já se candidatou a esta vaga"})
+                return
+        }</span>
+
+        <span class="cov6" title="4">h.db.Preload("Vacancy").Preload("Vacancy.CreatedBy").First(&amp;application, application.ID)
+        ctx.JSON(http.StatusCreated, gin.H{"application": toApplicationResponse(application)})</span>
+}
+
+func (h ApplicationHandler) ListMine(ctx *gin.Context) <span class="cov7" title="5">{
+        if !isCurrentUserRole(h.db, ctx, "candidate") </span><span class="cov3" title="2">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas candidatos podem visualizar suas candidaturas"})
+                return
+        }</span>
+
+        <span class="cov5" title="3">page, pageSize, offset := getPaginationParams(ctx)
+        var applications []models.Application
+        var total int64
+        statement := h.db.
+                Preload("User").
+                Preload("Vacancy").
+                Preload("Vacancy.CreatedBy").
+                Where("user_id = ?", getUserIDFromContext(ctx)).
+                Order("created_at desc")
+
+        if err := statement.Model(&amp;models.Application{}).Count(&amp;total).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao contar candidaturas"})
+                return
+        }</span>
+
+        <span class="cov3" title="2">if err := statement.Limit(pageSize).Offset(offset).Find(&amp;applications).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao buscar candidaturas"})
+                return
+        }</span>
+
+        <span class="cov3" title="2">response := make([]gin.H, 0, len(applications))
+        for _, application := range applications </span><span class="cov1" title="1">{
+                response = append(response, toApplicationResponse(application))
+        }</span>
+
+        <span class="cov3" title="2">ctx.JSON(http.StatusOK, gin.H{"applications": response, "pagination": newPaginationMeta(page, pageSize, total)})</span>
+}
+
+func (h ApplicationHandler) ListByMyVacancy(ctx *gin.Context) <span class="cov7" title="6">{
+        if !isCurrentUserRole(h.db, ctx, "recruiter") </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas recrutadores podem visualizar inscritos"})
+                return
+        }</span>
+
+        <span class="cov7" title="5">userID := getUserIDFromContext(ctx)
+        page, pageSize, offset := getPaginationParams(ctx)
+
+        var vacancy models.Vacancy
+        if err := h.db.First(&amp;vacancy, ctx.Param("id")).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "vaga não encontrada"})
+                return
+        }</span>
+
+        <span class="cov6" title="4">if vacancy.CreatedByID != userID </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "você não pode visualizar candidaturas desta vaga"})
+                return
+        }</span>
+
+        <span class="cov5" title="3">var applications []models.Application
+        var total int64
+        statement := h.db.
+                Preload("User").
+                Preload("Vacancy").
+                Preload("Vacancy.CreatedBy").
+                Where("vacancy_id = ?", vacancy.ID).
+                Order("created_at desc")
+
+        if err := statement.Model(&amp;models.Application{}).Count(&amp;total).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao contar candidaturas da vaga"})
+                return
+        }</span>
+
+        <span class="cov3" title="2">if err := statement.Limit(pageSize).Offset(offset).Find(&amp;applications).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao buscar candidaturas da vaga"})
+                return
+        }</span>
+
+        <span class="cov3" title="2">response := make([]gin.H, 0, len(applications))
+        for _, application := range applications </span><span class="cov3" title="2">{
+                response = append(response, toApplicationResponse(application))
+        }</span>
+
+        <span class="cov3" title="2">ctx.JSON(http.StatusOK, gin.H{"applications": response, "pagination": newPaginationMeta(page, pageSize, total)})</span>
+}
+
+func (h ApplicationHandler) UpdateStatus(ctx *gin.Context) <span class="cov7" title="6">{
+        if !isCurrentUserRole(h.db, ctx, "recruiter") </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas recrutadores podem atualizar etapas"})
+                return
+        }</span>
+
+        <span class="cov7" title="5">userID := getUserIDFromContext(ctx)
+
+        var request updateApplicationStatusRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov6" title="4">status := normalizeApplicationStatus(request.Status)
+        if !isAllowedApplicationStatus(status) </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "etapa inválida"})
+                return
+        }</span>
+
+        <span class="cov5" title="3">var application models.Application
+        if err := h.db.
+                Preload("User").
+                Preload("Vacancy").
+                Preload("Vacancy.CreatedBy").
+                First(&amp;application, ctx.Param("id")).Error; err != nil </span><span class="cov1" title="1">{
+                if isNotFoundError(err) </span><span class="cov1" title="1">{
+                        ctx.JSON(http.StatusNotFound, gin.H{"error": "candidatura não encontrada"})
+                        return
+                }</span>
+
+                <span class="cov0" title="0">ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao buscar candidatura"})
+                return</span>
+        }
+
+        <span class="cov3" title="2">if application.Vacancy.CreatedByID != userID </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "você não pode atualizar esta candidatura"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">application.Status = status
+        if err := h.db.Save(&amp;application).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao atualizar etapa"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">ctx.JSON(http.StatusOK, gin.H{"application": toApplicationResponse(application)})</span>
+}
+
+func toApplicationResponse(application models.Application) gin.H <span class="cov8" title="8">{
+        return gin.H{
+                "id":        application.ID,
+                "status":    application.Status,
+                "createdAt": application.CreatedAt,
+                "updatedAt": application.UpdatedAt,
+                "candidate": gin.H{
+                        "id":              application.User.ID,
+                        "email":           application.User.Email,
+                        "fullName":        application.User.FullName,
+                        "phone":           application.User.Phone,
+                        "location":        application.User.Location,
+                        "headline":        application.User.Headline,
+                        "summary":         application.User.Summary,
+                        "skills":          application.User.Skills,
+                        "experienceYears": application.User.ExperienceYears,
+                        "education":       application.User.Education,
+                        "portfolioUrl":    application.User.PortfolioURL,
+                        "linkedinUrl":     application.User.LinkedinURL,
+                        "avatarUrl":       application.User.AvatarURL,
+                },
+                "vacancy": gin.H{
+                        "id":          application.Vacancy.ID,
+                        "title":       application.Vacancy.Title,
+                        "description": application.Vacancy.Description,
+                        "location":    application.Vacancy.Location,
+                        "workModel":   application.Vacancy.WorkModel,
+                        "createdBy": gin.H{
+                                "id":    application.Vacancy.CreatedBy.ID,
+                                "email": application.Vacancy.CreatedBy.Email,
+                        },
+                },
+        }
+}</span>
+
+func isNotFoundError(err error) bool <span class="cov5" title="3">{
+        return errors.Is(err, gorm.ErrRecordNotFound)
+}</span>
+
+func normalizeApplicationStatus(status string) string <span class="cov7" title="5">{
+        return strings.TrimSpace(strings.ToLower(status))
+}</span>
+
+func isAllowedApplicationStatus(status string) bool <span class="cov7" title="6">{
+        _, ok := allowedApplicationStatuses[status]
+        return ok
+}</pre>
+		
+		<pre class="file" id="file5" style="display: none">package handlers
+
+import (
+        "crypto/rand"
+        "crypto/sha256"
+        "encoding/hex"
+        "errors"
+        "fmt"
+        "log/slog"
+        "math/big"
+        "net/http"
+        "net/smtp"
+        "regexp"
+        "strings"
+        "time"
+
+        "recrutamento-backend/internal/config"
+        "recrutamento-backend/internal/models"
+
+        "github.com/gin-gonic/gin"
+        "github.com/golang-jwt/jwt/v5"
+        "golang.org/x/crypto/bcrypt"
+        "gorm.io/gorm"
+)
+
+var emailRegex = regexp.MustCompile(`^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$`)
+var passwordHasLetterRegex = regexp.MustCompile(`[A-Za-z]`)
+var passwordHasNumberRegex = regexp.MustCompile(`\d`)
+
+type AuthHandler struct {
+        db                     *gorm.DB
+        jwtSecret              string
+        cookieName             string
+        cookieSecure           bool
+        smtpHost               string
+        smtpPort               string
+        smtpUser               string
+        smtpPass               string
+        smtpFrom               string
+        verificationCodeTTL    time.Duration
+        emailVerificationDebug bool
+}
+
+type authRequest struct {
+        Email    string `json:"email" binding:"required,email"`
+        Password string `json:"password" binding:"required,min=6"`
+}
+
+type registerRequest struct {
+        Email    string `json:"email" binding:"required,email"`
+        Password string `json:"password" binding:"required,min=6"`
+        Role     string `json:"role"`
+}
+
+type emailVerificationRequest struct {
+        Email string `json:"email" binding:"required,email"`
+        Code  string `json:"code" binding:"required,len=6"`
+}
+
+type resendVerificationRequest struct {
+        Email string `json:"email" binding:"required,email"`
+}
+
+type forgotPasswordRequest struct {
+        Email string `json:"email" binding:"required,email"`
+}
+
+type resetPasswordRequest struct {
+        Email       string `json:"email" binding:"required,email"`
+        Code        string `json:"code" binding:"required,len=6"`
+        NewPassword string `json:"newPassword" binding:"required,min=6"`
+}
+
+type registerResponse struct {
+        Message   string `json:"message"`
+        Email     string `json:"email"`
+        DebugCode string `json:"debugCode,omitempty"`
+}
+
+func NewAuthHandler(db *gorm.DB, env config.Env) AuthHandler <span class="cov6" title="18">{
+        verificationTTL := time.Duration(env.EmailVerificationCodeTTLMinutes) * time.Minute
+        if verificationTTL &lt;= 0 </span><span class="cov5" title="10">{
+                verificationTTL = 10 * time.Minute
+        }</span>
+
+        <span class="cov6" title="18">return AuthHandler{
+                db:                     db,
+                jwtSecret:              env.JWTSecret,
+                cookieName:             env.CookieName,
+                cookieSecure:           env.CookieSecure,
+                smtpHost:               env.SMTPHost,
+                smtpPort:               env.SMTPPort,
+                smtpUser:               env.SMTPUser,
+                smtpPass:               env.SMTPPass,
+                smtpFrom:               env.SMTPFrom,
+                verificationCodeTTL:    verificationTTL,
+                emailVerificationDebug: env.EmailVerificationDebug,
+        }</span>
+}
+
+func (h AuthHandler) Register(ctx *gin.Context) <span class="cov6" title="29">{
+        var request registerRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov2" title="3">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov6" title="26">request.Email = strings.TrimSpace(strings.ToLower(request.Email))
+        request.Role = strings.TrimSpace(strings.ToLower(request.Role))
+        if !emailRegex.MatchString(request.Email) </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "e-mail inválido"})
+                return
+        }</span>
+        <span class="cov6" title="26">if !isPasswordValid(request.Password) </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "senha inválida: use 6-64 caracteres com pelo menos uma letra e um número"})
+                return
+        }</span>
+        <span class="cov6" title="25">if request.Role == "" </span><span class="cov2" title="2">{
+                request.Role = "candidate"
+        }</span>
+
+        <span class="cov6" title="25">if request.Role != "candidate" &amp;&amp; request.Role != "recruiter" </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "tipo de conta inválido"})
+                return
+        }</span>
+
+        <span class="cov6" title="24">var existing models.User
+        if err := h.db.Where("email = ?", request.Email).First(&amp;existing).Error; err == nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusConflict, gin.H{"error": "email já cadastrado"})
+                return
+        }</span> else<span class="cov6" title="23"> if !errors.Is(err, gorm.ErrRecordNotFound) </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao validar usuário"})
+                return
+        }</span>
+
+        <span class="cov6" title="22">hash, err := bcrypt.GenerateFromPassword([]byte(request.Password), bcrypt.DefaultCost)
+        if err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao processar senha"})
+                return
+        }</span>
+
+        <span class="cov6" title="22">user := models.User{
+                Email:         request.Email,
+                Role:          request.Role,
+                EmailVerified: false,
+                PasswordHash:  string(hash),
+        }
+
+        if err := h.db.Create(&amp;user).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao criar usuário"})
+                return
+        }</span>
+
+        <span class="cov6" title="22">verificationCode, err := generateVerificationCode()
+        if err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao gerar código de verificação"})
+                return
+        }</span>
+
+        <span class="cov6" title="22">if err := h.saveVerificationCode(user.ID, verificationCode); err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao preparar verificação de e-mail"})
+                return
+        }</span>
+
+        <span class="cov6" title="22">if err := h.sendVerificationEmail(user.Email, verificationCode); err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao enviar código de verificação por e-mail"})
+                return
+        }</span>
+
+        <span class="cov6" title="22">response := registerResponse{
+                Message: "Conta criada. Enviamos um código para seu e-mail.",
+                Email:   user.Email,
+        }
+        if h.emailVerificationDebug </span><span class="cov6" title="22">{
+                response.DebugCode = verificationCode
+        }</span>
+
+        <span class="cov6" title="22">ctx.JSON(http.StatusOK, response)</span>
+}
+
+func (h AuthHandler) Login(ctx *gin.Context) <span class="cov6" title="22">{
+        var request authRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov6" title="21">request.Email = strings.TrimSpace(strings.ToLower(request.Email))
+
+        var user models.User
+        if err := h.db.Where("email = ?", request.Email).First(&amp;user).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusUnauthorized, gin.H{"error": "credenciais inválidas"})
+                return
+        }</span>
+
+        <span class="cov6" title="21">if !user.EmailVerified </span><span class="cov2" title="2">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "e-mail ainda não verificado. Confirme o código enviado antes de fazer login"})
+                return
+        }</span>
+
+        <span class="cov6" title="19">if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(request.Password)); err != nil </span><span class="cov2" title="2">{
+                ctx.JSON(http.StatusUnauthorized, gin.H{"error": "credenciais inválidas"})
+                return
+        }</span>
+
+        <span class="cov5" title="17">h.respondWithAuth(ctx, user)</span>
+}
+
+func (h AuthHandler) VerifyEmail(ctx *gin.Context) <span class="cov6" title="27">{
+        var request emailVerificationRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov6" title="26">request.Email = strings.TrimSpace(strings.ToLower(request.Email))
+        request.Code = strings.TrimSpace(request.Code)
+
+        var user models.User
+        if err := h.db.Where("email = ?", request.Email).First(&amp;user).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "usuário não encontrado"})
+                return
+        }</span>
+
+        <span class="cov6" title="25">if user.EmailVerified </span><span class="cov2" title="2">{
+                ctx.JSON(http.StatusOK, gin.H{"message": "e-mail já verificado"})
+                return
+        }</span>
+
+        <span class="cov6" title="23">if user.EmailVerificationCodeHash == "" || user.EmailVerificationExpiresAt == nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "não há código ativo para este e-mail"})
+                return
+        }</span>
+
+        <span class="cov6" title="23">if time.Now().After(*user.EmailVerificationExpiresAt) </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "código expirado. Solicite um novo"})
+                return
+        }</span>
+
+        <span class="cov6" title="22">if hashVerificationCode(request.Code) != user.EmailVerificationCodeHash </span><span class="cov2" title="2">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "código inválido"})
+                return
+        }</span>
+
+        <span class="cov6" title="20">if err := h.db.Model(&amp;user).Updates(map[string]any{
+                "email_verified":                  true,
+                "email_verification_code_hash":    "",
+                "email_verification_expires_at":   nil,
+        }).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao confirmar e-mail"})
+                return
+        }</span>
+
+        <span class="cov6" title="20">ctx.JSON(http.StatusOK, gin.H{"message": "e-mail verificado com sucesso. Faça login para continuar"})</span>
+}
+
+func (h AuthHandler) ResendVerificationCode(ctx *gin.Context) <span class="cov4" title="6">{
+        var request resendVerificationRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov3" title="5">request.Email = strings.TrimSpace(strings.ToLower(request.Email))
+
+        var user models.User
+        if err := h.db.Where("email = ?", request.Email).First(&amp;user).Error; err != nil </span><span class="cov2" title="2">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "usuário não encontrado"})
+                return
+        }</span>
+
+        <span class="cov2" title="3">if user.EmailVerified </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "e-mail já verificado"})
+                return
+        }</span>
+
+        <span class="cov2" title="2">verificationCode, err := generateVerificationCode()
+        if err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao gerar código de verificação"})
+                return
+        }</span>
+
+        <span class="cov2" title="2">if err := h.saveVerificationCode(user.ID, verificationCode); err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao preparar verificação de e-mail"})
+                return
+        }</span>
+
+        <span class="cov2" title="2">if err := h.sendVerificationEmail(user.Email, verificationCode); err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao reenviar código por e-mail"})
+                return
+        }</span>
+
+        <span class="cov2" title="2">response := registerResponse{
+                Message: "Código reenviado para seu e-mail.",
+                Email:   user.Email,
+        }
+        if h.emailVerificationDebug </span><span class="cov2" title="2">{
+                response.DebugCode = verificationCode
+        }</span>
+
+        <span class="cov2" title="2">ctx.JSON(http.StatusOK, response)</span>
+}
+
+func (h AuthHandler) ForgotPassword(ctx *gin.Context) <span class="cov4" title="9">{
+        var request forgotPasswordRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov2" title="2">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov4" title="7">request.Email = strings.TrimSpace(strings.ToLower(request.Email))
+        if !emailRegex.MatchString(request.Email) </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "e-mail inválido"})
+                return
+        }</span>
+
+        <span class="cov4" title="7">response := registerResponse{
+                Message: "Se o e-mail existir, enviaremos um código de recuperação.",
+                Email:   request.Email,
+        }
+
+        var user models.User
+        if err := h.db.Where("email = ?", request.Email).First(&amp;user).Error; err != nil </span><span class="cov2" title="3">{
+                if errors.Is(err, gorm.ErrRecordNotFound) </span><span class="cov2" title="2">{
+                        ctx.JSON(http.StatusOK, response)
+                        return
+                }</span>
+
+                <span class="cov1" title="1">ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao iniciar recuperação de senha"})
+                return</span>
+        }
+
+        <span class="cov3" title="4">resetCode, err := generateVerificationCode()
+        if err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao gerar código de recuperação"})
+                return
+        }</span>
+
+        <span class="cov3" title="4">if err := h.savePasswordResetCode(user.ID, resetCode); err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao preparar recuperação de senha"})
+                return
+        }</span>
+
+        <span class="cov3" title="4">if err := h.sendPasswordResetEmail(user.Email, resetCode); err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao enviar código de recuperação"})
+                return
+        }</span>
+
+        <span class="cov3" title="4">if h.emailVerificationDebug </span><span class="cov3" title="4">{
+                response.DebugCode = resetCode
+        }</span>
+
+        <span class="cov3" title="4">ctx.JSON(http.StatusOK, response)</span>
+}
+
+func (h AuthHandler) ResetPassword(ctx *gin.Context) <span class="cov5" title="10">{
+        var request resetPasswordRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov2" title="2">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov4" title="8">request.Email = strings.TrimSpace(strings.ToLower(request.Email))
+        request.Code = strings.TrimSpace(request.Code)
+
+        if !emailRegex.MatchString(request.Email) </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "e-mail inválido"})
+                return
+        }</span>
+
+        <span class="cov4" title="8">if !isPasswordValid(request.NewPassword) </span><span class="cov2" title="2">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "senha inválida: use 6-64 caracteres com pelo menos uma letra e um número"})
+                return
+        }</span>
+
+        <span class="cov4" title="6">var user models.User
+        if err := h.db.Where("email = ?", request.Email).First(&amp;user).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "código inválido ou expirado"})
+                return
+        }</span>
+
+        <span class="cov4" title="6">if user.PasswordResetCodeHash == "" || user.PasswordResetExpiresAt == nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "não há recuperação ativa para este e-mail"})
+                return
+        }</span>
+
+        <span class="cov3" title="5">if time.Now().After(*user.PasswordResetExpiresAt) </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "código expirado. Solicite um novo"})
+                return
+        }</span>
+
+        <span class="cov3" title="4">if hashVerificationCode(request.Code) != user.PasswordResetCodeHash </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "código inválido ou expirado"})
+                return
+        }</span>
+
+        <span class="cov2" title="3">hash, err := bcrypt.GenerateFromPassword([]byte(request.NewPassword), bcrypt.DefaultCost)
+        if err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao processar senha"})
+                return
+        }</span>
+
+        <span class="cov2" title="3">if err := h.db.Model(&amp;user).Updates(map[string]any{
+                "password_hash":             string(hash),
+                "password_reset_code_hash":  "",
+                "password_reset_expires_at": nil,
+        }).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao redefinir senha"})
+                return
+        }</span>
+
+        <span class="cov2" title="3">ctx.JSON(http.StatusOK, gin.H{"message": "senha redefinida com sucesso"})</span>
+}
+
+func (h AuthHandler) Me(ctx *gin.Context) <span class="cov3" title="4">{
+        userID := getUserIDFromContext(ctx)
+
+        var user models.User
+        if err := h.db.First(&amp;user, userID).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "usuário não encontrado"})
+                return
+        }</span>
+
+        <span class="cov2" title="3">ctx.JSON(http.StatusOK, gin.H{"user": sanitizeUser(user)})</span>
+}
+
+func (h AuthHandler) Logout(ctx *gin.Context) <span class="cov1" title="1">{
+        h.clearAuthCookie(ctx)
+        ctx.JSON(http.StatusOK, gin.H{"message": "logout realizado com sucesso"})
+}</span>
+
+func (h AuthHandler) respondWithAuth(ctx *gin.Context, user models.User) <span class="cov5" title="17">{
+        token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+                "sub": user.ID,
+                "exp": time.Now().Add(24 * time.Hour).Unix(),
+        })
+
+        tokenString, err := token.SignedString([]byte(h.jwtSecret))
+        if err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao gerar token"})
+                return
+        }</span>
+
+        <span class="cov5" title="17">h.setAuthCookie(ctx, tokenString)
+
+        ctx.JSON(http.StatusOK, gin.H{
+                "user":  sanitizeUser(user),
+        })</span>
+}
+
+func (h AuthHandler) setAuthCookie(ctx *gin.Context, token string) <span class="cov5" title="17">{
+        ctx.SetSameSite(http.SameSiteLaxMode)
+        ctx.SetCookie(h.cookieName, token, int((24 * time.Hour).Seconds()), "/", "", h.cookieSecure, true)
+}</span>
+
+func (h AuthHandler) clearAuthCookie(ctx *gin.Context) <span class="cov1" title="1">{
+        ctx.SetSameSite(http.SameSiteLaxMode)
+        ctx.SetCookie(h.cookieName, "", -1, "/", "", h.cookieSecure, true)
+}</span>
+
+func sanitizeUser(user models.User) gin.H <span class="cov6" title="20">{
+        return gin.H{
+                "id":            user.ID,
+                "email":         user.Email,
+                "role":          user.Role,
+                "emailVerified": user.EmailVerified,
+                "fullName":      user.FullName,
+                "createdAt":     user.CreatedAt,
+        }
+}</span>
+
+func generateVerificationCode() (string, error) <span class="cov6" title="28">{
+        code := ""
+        for index := 0; index &lt; 6; index++ </span><span class="cov10" title="168">{
+                number, err := rand.Int(rand.Reader, big.NewInt(10))
+                if err != nil </span><span class="cov0" title="0">{
+                        return "", err
+                }</span>
+                <span class="cov10" title="168">code += fmt.Sprintf("%d", number.Int64())</span>
+        }
+
+        <span class="cov6" title="28">return code, nil</span>
+}
+
+func hashVerificationCode(code string) string <span class="cov8" title="54">{
+        hash := sha256.Sum256([]byte(code))
+        return hex.EncodeToString(hash[:])
+}</span>
+
+func isPasswordValid(password string) bool <span class="cov7" title="38">{
+        return len(password) &gt;= 6 &amp;&amp; len(password) &lt;= 64 &amp;&amp; passwordHasLetterRegex.MatchString(password) &amp;&amp; passwordHasNumberRegex.MatchString(password)
+}</span>
+
+func (h AuthHandler) saveVerificationCode(userID uint, code string) error <span class="cov6" title="24">{
+        expiresAt := time.Now().Add(h.verificationCodeTTL)
+
+        return h.db.Model(&amp;models.User{}).Where("id = ?", userID).Updates(map[string]any{
+                "email_verification_code_hash":  hashVerificationCode(code),
+                "email_verification_expires_at": expiresAt,
+                "email_verified":                false,
+        }).Error
+}</span>
+
+func (h AuthHandler) sendVerificationEmail(email string, code string) error <span class="cov6" title="26">{
+        if h.smtpHost == "" || h.smtpFrom == "" </span><span class="cov6" title="24">{
+                slog.Info("email_verification_code_generated", "email", email, "code", code)
+                return nil
+        }</span>
+
+        <span class="cov2" title="2">address := fmt.Sprintf("%s:%s", h.smtpHost, h.smtpPort)
+        message := strings.Join([]string{
+                fmt.Sprintf("From: %s", h.smtpFrom),
+                fmt.Sprintf("To: %s", email),
+                "Subject: Código de verificação - Recrutamento &amp; Seleção",
+                "MIME-Version: 1.0",
+                "Content-Type: text/plain; charset=UTF-8",
+                "",
+                fmt.Sprintf("Seu código de verificação é: %s", code),
+                fmt.Sprintf("Ele expira em %d minutos.", int(h.verificationCodeTTL.Minutes())),
+        }, "\r\n")
+
+        if h.smtpUser != "" </span><span class="cov1" title="1">{
+                auth := smtp.PlainAuth("", h.smtpUser, h.smtpPass, h.smtpHost)
+                return smtp.SendMail(address, auth, h.smtpFrom, []string{email}, []byte(message))
+        }</span>
+
+        <span class="cov1" title="1">return smtp.SendMail(address, nil, h.smtpFrom, []string{email}, []byte(message))</span>
+}
+
+func (h AuthHandler) savePasswordResetCode(userID uint, code string) error <span class="cov3" title="4">{
+        expiresAt := time.Now().Add(h.verificationCodeTTL)
+
+        return h.db.Model(&amp;models.User{}).Where("id = ?", userID).Updates(map[string]any{
+                "password_reset_code_hash":  hashVerificationCode(code),
+                "password_reset_expires_at": expiresAt,
+        }).Error
+}</span>
+
+func (h AuthHandler) sendPasswordResetEmail(email string, code string) error <span class="cov4" title="6">{
+        if h.smtpHost == "" || h.smtpFrom == "" </span><span class="cov3" title="4">{
+                slog.Info("password_reset_code_generated", "email", email, "code", code)
+                return nil
+        }</span>
+
+        <span class="cov2" title="2">address := fmt.Sprintf("%s:%s", h.smtpHost, h.smtpPort)
+        message := strings.Join([]string{
+                fmt.Sprintf("From: %s", h.smtpFrom),
+                fmt.Sprintf("To: %s", email),
+                "Subject: Código de recuperação de senha - Recrutamento &amp; Seleção",
+                "MIME-Version: 1.0",
+                "Content-Type: text/plain; charset=UTF-8",
+                "",
+                fmt.Sprintf("Seu código de recuperação é: %s", code),
+                fmt.Sprintf("Ele expira em %d minutos.", int(h.verificationCodeTTL.Minutes())),
+        }, "\r\n")
+
+        if h.smtpUser != "" </span><span class="cov1" title="1">{
+                auth := smtp.PlainAuth("", h.smtpUser, h.smtpPass, h.smtpHost)
+                return smtp.SendMail(address, auth, h.smtpFrom, []string{email}, []byte(message))
+        }</span>
+
+        <span class="cov1" title="1">return smtp.SendMail(address, nil, h.smtpFrom, []string{email}, []byte(message))</span>
+}
+
+func getUserIDFromContext(ctx *gin.Context) uint <span class="cov9" title="108">{
+        userID, _ := ctx.Get("userID")
+        return userID.(uint)
+}</pre>
+		
+		<pre class="file" id="file6" style="display: none">package handlers
+
+import (
+        "net/http"
+        "time"
+
+        "recrutamento-backend/internal/models"
+
+        "github.com/gin-gonic/gin"
+        "gorm.io/gorm"
+)
+
+type DashboardHandler struct {
+        db *gorm.DB
+}
+
+type statusCountRow struct {
+        Status string
+        Count  int64
+}
+
+type vacancyCountRow struct {
+        VacancyID uint
+        Title     string
+        Count     int64
+}
+
+type timelineCountRow struct {
+        Day   string
+        Count int64
+}
+
+func NewDashboardHandler(db *gorm.DB) DashboardHandler <span class="cov8" title="10">{
+        return DashboardHandler{db: db}
+}</span>
+
+func (h DashboardHandler) RecruiterMetrics(ctx *gin.Context) <span class="cov3" title="2">{
+        if !isCurrentUserRole(h.db, ctx, "recruiter") </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas recrutadores podem visualizar o dashboard"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">recruiterID := getUserIDFromContext(ctx)
+
+        totalVacancies := h.countVacancies(recruiterID)
+        totalApplications := h.countApplications(recruiterID)
+        statusRows := h.groupByStatus(recruiterID)
+        topVacancies := h.groupByVacancy(recruiterID)
+        timeline := h.applicationsTimeline(recruiterID, 7)
+
+        ctx.JSON(http.StatusOK, gin.H{
+                "kpis": gin.H{
+                        "totalVacancies":    totalVacancies,
+                        "totalApplications": totalApplications,
+                },
+                "funnel":      buildFunnel(statusRows),
+                "byVacancy":   topVacancies,
+                "timelineDays": timeline,
+        })</span>
+}
+
+func (h DashboardHandler) countVacancies(recruiterID uint) int64 <span class="cov1" title="1">{
+        var total int64
+        h.db.Model(&amp;models.Vacancy{}).Where("created_by_id = ?", recruiterID).Count(&amp;total)
+        return total
+}</span>
+
+func (h DashboardHandler) countApplications(recruiterID uint) int64 <span class="cov1" title="1">{
+        var total int64
+        h.db.Model(&amp;models.Application{}).
+                Joins("JOIN vacancies ON vacancies.id = applications.vacancy_id").
+                Where("vacancies.created_by_id = ?", recruiterID).
+                Count(&amp;total)
+        return total
+}</span>
+
+func (h DashboardHandler) groupByStatus(recruiterID uint) []statusCountRow <span class="cov1" title="1">{
+        rows := make([]statusCountRow, 0)
+        h.db.Model(&amp;models.Application{}).
+                Select("applications.status AS status, COUNT(*) AS count").
+                Joins("JOIN vacancies ON vacancies.id = applications.vacancy_id").
+                Where("vacancies.created_by_id = ?", recruiterID).
+                Group("applications.status").
+                Scan(&amp;rows)
+        return rows
+}</span>
+
+func (h DashboardHandler) groupByVacancy(recruiterID uint) []gin.H <span class="cov1" title="1">{
+        rows := make([]vacancyCountRow, 0)
+        h.db.Model(&amp;models.Application{}).
+                Select("vacancies.id AS vacancy_id, vacancies.title AS title, COUNT(*) AS count").
+                Joins("JOIN vacancies ON vacancies.id = applications.vacancy_id").
+                Where("vacancies.created_by_id = ?", recruiterID).
+                Group("vacancies.id, vacancies.title").
+                Order("count DESC").
+                Limit(10).
+                Scan(&amp;rows)
+
+        response := make([]gin.H, 0, len(rows))
+        for _, row := range rows </span><span class="cov1" title="1">{
+                response = append(response, gin.H{
+                        "vacancyId": row.VacancyID,
+                        "title":     row.Title,
+                        "count":     row.Count,
+                })
+        }</span>
+
+        <span class="cov1" title="1">return response</span>
+}
+
+func (h DashboardHandler) applicationsTimeline(recruiterID uint, days int) []gin.H <span class="cov1" title="1">{
+        rows := make([]timelineCountRow, 0)
+
+        h.db.Model(&amp;models.Application{}).
+                Select("TO_CHAR(applications.created_at::date, 'YYYY-MM-DD') AS day, COUNT(*) AS count").
+                Joins("JOIN vacancies ON vacancies.id = applications.vacancy_id").
+                Where("vacancies.created_by_id = ?", recruiterID).
+                Where("applications.created_at &gt;= ?", time.Now().AddDate(0, 0, -(days-1)).Truncate(24*time.Hour)).
+                Group("applications.created_at::date").
+                Order("applications.created_at::date ASC").
+                Scan(&amp;rows)
+
+        byDay := make(map[string]int64, len(rows))
+        for _, row := range rows </span><span class="cov0" title="0">{
+                byDay[row.Day] = row.Count
+        }</span>
+
+        <span class="cov1" title="1">timeline := make([]gin.H, 0, days)
+        start := time.Now().AddDate(0, 0, -(days - 1))
+        for i := 0; i &lt; days; i++ </span><span class="cov7" title="7">{
+                day := start.AddDate(0, 0, i).Format("2006-01-02")
+                timeline = append(timeline, gin.H{
+                        "day":   day,
+                        "count": byDay[day],
+                })
+        }</span>
+
+        <span class="cov1" title="1">return timeline</span>
+}
+
+func buildFunnel(rows []statusCountRow) []gin.H <span class="cov3" title="2">{
+        ordered := []string{"aplicado", "triagem", "entrevista", "teste", "oferta", "aprovado", "reprovado"}
+        labels := map[string]string{
+                "aplicado":   "Aplicado",
+                "triagem":    "Triagem",
+                "entrevista": "Entrevista",
+                "teste":      "Teste",
+                "oferta":     "Oferta",
+                "aprovado":   "Aprovado",
+                "reprovado":  "Reprovado",
+        }
+
+        byStatus := make(map[string]int64, len(rows))
+        for _, row := range rows </span><span class="cov4" title="3">{
+                byStatus[row.Status] = row.Count
+        }</span>
+
+        <span class="cov3" title="2">funnel := make([]gin.H, 0, len(ordered))
+        for _, status := range ordered </span><span class="cov10" title="14">{
+                funnel = append(funnel, gin.H{
+                        "status": status,
+                        "label":  labels[status],
+                        "count":  byStatus[status],
+                })
+        }</span>
+
+        <span class="cov3" title="2">return funnel</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package handlers
+
+import (
+        "math"
+        "strconv"
+
+        "github.com/gin-gonic/gin"
+)
+
+const (
+        defaultPage     = 1
+        defaultPageSize = 10
+        maxPageSize     = 50
+)
+
+func getPaginationParams(ctx *gin.Context) (int, int, int) <span class="cov10" title="13">{
+        page := defaultPage
+        pageSize := defaultPageSize
+
+        if rawPage := ctx.Query("page"); rawPage != "" </span><span class="cov6" title="5">{
+                if parsedPage, err := strconv.Atoi(rawPage); err == nil &amp;&amp; parsedPage &gt; 0 </span><span class="cov6" title="5">{
+                        page = parsedPage
+                }</span>
+        }
+
+        <span class="cov10" title="13">if rawPageSize := ctx.Query("pageSize"); rawPageSize != "" </span><span class="cov6" title="5">{
+                if parsedPageSize, err := strconv.Atoi(rawPageSize); err == nil &amp;&amp; parsedPageSize &gt; 0 </span><span class="cov6" title="5">{
+                        if parsedPageSize &gt; maxPageSize </span><span class="cov0" title="0">{
+                                pageSize = maxPageSize
+                        }</span> else<span class="cov6" title="5"> {
+                                pageSize = parsedPageSize
+                        }</span>
+                }
+        }
+
+        <span class="cov10" title="13">offset := (page - 1) * pageSize
+        return page, pageSize, offset</span>
+}
+
+func newPaginationMeta(page, pageSize int, total int64) gin.H <span class="cov9" title="10">{
+        totalPages := int(math.Ceil(float64(total) / float64(pageSize)))
+        if totalPages == 0 </span><span class="cov3" title="2">{
+                totalPages = 1
+        }</span>
+
+        <span class="cov9" title="10">return gin.H{
+                "page":       page,
+                "pageSize":   pageSize,
+                "total":      total,
+                "totalPages": totalPages,
+        }</span>
+}</pre>
+		
+		<pre class="file" id="file8" style="display: none">package handlers
+
+import (
+        "recrutamento-backend/internal/models"
+
+        "github.com/gin-gonic/gin"
+        "gorm.io/gorm"
+)
+
+func isCurrentUserRole(db *gorm.DB, ctx *gin.Context, expectedRole string) bool <span class="cov10" title="54">{
+        userID := getUserIDFromContext(ctx)
+
+        var user models.User
+        if err := db.Select("id", "role").First(&amp;user, userID).Error; err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov10" title="54">return user.Role == expectedRole</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package handlers
+
+import (
+        "net/http"
+        "strings"
+
+        "recrutamento-backend/internal/models"
+
+        "github.com/gin-gonic/gin"
+        "gorm.io/gorm"
+)
+
+type UserProfileHandler struct {
+        db *gorm.DB
+}
+
+type userProfileRequest struct {
+        FullName        string `json:"fullName"`
+        Phone           string `json:"phone"`
+        Location        string `json:"location"`
+        Headline        string `json:"headline"`
+        Summary         string `json:"summary"`
+        Skills          string `json:"skills"`
+        ExperienceYears int    `json:"experienceYears"`
+        Education       string `json:"education"`
+        PortfolioURL    string `json:"portfolioUrl"`
+        LinkedinURL     string `json:"linkedinUrl"`
+        AvatarURL       string `json:"avatarUrl"`
+}
+
+func NewUserProfileHandler(db *gorm.DB) UserProfileHandler <span class="cov10" title="12">{
+        return UserProfileHandler{db: db}
+}</span>
+
+func (h UserProfileHandler) GetMine(ctx *gin.Context) <span class="cov4" title="3">{
+        userID := getUserIDFromContext(ctx)
+
+        var user models.User
+        if err := h.db.First(&amp;user, userID).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "usuario nao encontrado"})
+                return
+        }</span>
+
+        <span class="cov3" title="2">ctx.JSON(http.StatusOK, gin.H{"profile": toUserProfileResponse(user)})</span>
+}
+
+func (h UserProfileHandler) UpdateMine(ctx *gin.Context) <span class="cov6" title="5">{
+        userID := getUserIDFromContext(ctx)
+
+        var request userProfileRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados invalidos"})
+                return
+        }</span>
+
+        <span class="cov6" title="5">if request.ExperienceYears &lt; 0 </span><span class="cov3" title="2">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "anos de experiencia invalido"})
+                return
+        }</span>
+
+        <span class="cov4" title="3">updates := map[string]any{
+                "full_name":        strings.TrimSpace(request.FullName),
+                "phone":            strings.TrimSpace(request.Phone),
+                "location":         strings.TrimSpace(request.Location),
+                "headline":         strings.TrimSpace(request.Headline),
+                "summary":          strings.TrimSpace(request.Summary),
+                "skills":           strings.TrimSpace(request.Skills),
+                "experience_years": request.ExperienceYears,
+                "education":        strings.TrimSpace(request.Education),
+                "portfolio_url":    strings.TrimSpace(request.PortfolioURL),
+                "linkedin_url":     strings.TrimSpace(request.LinkedinURL),
+                "avatar_url":       strings.TrimSpace(request.AvatarURL),
+        }
+
+        if err := h.db.Model(&amp;models.User{}).Where("id = ?", userID).Updates(updates).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao salvar perfil"})
+                return
+        }</span>
+
+        <span class="cov4" title="3">var user models.User
+        if err := h.db.First(&amp;user, userID).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "usuario nao encontrado"})
+                return
+        }</span>
+
+        <span class="cov3" title="2">ctx.JSON(http.StatusOK, gin.H{"profile": toUserProfileResponse(user)})</span>
+}
+
+func toUserProfileResponse(user models.User) gin.H <span class="cov6" title="4">{
+        return gin.H{
+                "id":              user.ID,
+                "email":           user.Email,
+                "role":            user.Role,
+                "fullName":        user.FullName,
+                "phone":           user.Phone,
+                "location":        user.Location,
+                "headline":        user.Headline,
+                "summary":         user.Summary,
+                "skills":          user.Skills,
+                "experienceYears": user.ExperienceYears,
+                "education":       user.Education,
+                "portfolioUrl":    user.PortfolioURL,
+                "linkedinUrl":     user.LinkedinURL,
+                "avatarUrl":       user.AvatarURL,
+                "createdAt":       user.CreatedAt,
+                "updatedAt":       user.UpdatedAt,
+        }
+}</pre>
+		
+		<pre class="file" id="file10" style="display: none">package handlers
+
+import (
+        "net/http"
+        "strings"
+
+        "recrutamento-backend/internal/models"
+
+        "github.com/gin-gonic/gin"
+        "gorm.io/gorm"
+)
+
+type VacancyHandler struct {
+        db *gorm.DB
+}
+
+type vacancyRequest struct {
+        Title       string `json:"title" binding:"required"`
+        Description string `json:"description" binding:"required"`
+        Location    string `json:"location" binding:"required"`
+        WorkModel   string `json:"workModel" binding:"required"`
+}
+
+type updateVacancyStatusRequest struct {
+        Status string `json:"status" binding:"required"`
+}
+
+func NewVacancyHandler(db *gorm.DB) VacancyHandler <span class="cov7" title="11">{
+        return VacancyHandler{db: db}
+}</span>
+
+func (h VacancyHandler) Create(ctx *gin.Context) <span class="cov8" title="17">{
+        if !isCurrentUserRole(h.db, ctx, "recruiter") </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas recrutadores podem cadastrar vagas"})
+                return
+        }</span>
+
+        <span class="cov8" title="16">var request vacancyRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov8" title="15">vacancy := models.Vacancy{
+                Title:       strings.TrimSpace(request.Title),
+                Description: strings.TrimSpace(request.Description),
+                Location:    strings.TrimSpace(request.Location),
+                WorkModel:   strings.TrimSpace(request.WorkModel),
+                Status:      "aberta",
+                CreatedByID: getUserIDFromContext(ctx),
+        }
+
+        if err := h.db.Create(&amp;vacancy).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao criar vaga"})
+                return
+        }</span>
+
+        <span class="cov8" title="15">h.db.Preload("CreatedBy").First(&amp;vacancy, vacancy.ID)
+        ctx.JSON(http.StatusCreated, gin.H{"vacancy": toVacancyResponse(vacancy, false)})</span>
+}
+
+func (h VacancyHandler) List(ctx *gin.Context) <span class="cov4" title="4">{
+        query := strings.TrimSpace(ctx.Query("q"))
+        page, pageSize, offset := getPaginationParams(ctx)
+
+        var vacancies []models.Vacancy
+        var total int64
+        statement := h.db.Preload("CreatedBy").Order("created_at desc")
+        statement = statement.Where("status = ?", "aberta")
+        if query != "" </span><span class="cov2" title="2">{
+                like := "%" + strings.ToLower(query) + "%"
+                statement = statement.Where("LOWER(title) LIKE ? OR LOWER(description) LIKE ? OR LOWER(location) LIKE ?", like, like, like)
+        }</span>
+
+        <span class="cov4" title="4">if err := statement.Model(&amp;models.Vacancy{}).Count(&amp;total).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao contar vagas"})
+                return
+        }</span>
+
+        <span class="cov4" title="3">if err := statement.Limit(pageSize).Offset(offset).Find(&amp;vacancies).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao buscar vagas"})
+                return
+        }</span>
+
+        <span class="cov4" title="3">response := make([]gin.H, 0, len(vacancies))
+        for _, vacancy := range vacancies </span><span class="cov6" title="7">{
+                response = append(response, toVacancyResponse(vacancy, false))
+        }</span>
+
+        <span class="cov4" title="3">ctx.JSON(http.StatusOK, gin.H{"vacancies": response, "pagination": newPaginationMeta(page, pageSize, total)})</span>
+}
+
+func (h VacancyHandler) GetByID(ctx *gin.Context) <span class="cov2" title="2">{
+        var vacancy models.Vacancy
+        if err := h.db.Preload("CreatedBy").Preload("Applications").First(&amp;vacancy, ctx.Param("id")).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "vaga não encontrada"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">ctx.JSON(http.StatusOK, gin.H{"vacancy": toVacancyResponse(vacancy, true)})</span>
+}
+
+func (h VacancyHandler) ListMine(ctx *gin.Context) <span class="cov2" title="2">{
+        if !isCurrentUserRole(h.db, ctx, "recruiter") </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas recrutadores podem acessar suas vagas"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">page, pageSize, offset := getPaginationParams(ctx)
+        var vacancies []models.Vacancy
+        var total int64
+        statement := h.db.Preload("CreatedBy").Where("created_by_id = ?", getUserIDFromContext(ctx)).Order("created_at desc")
+        statement = statement.Preload("Applications")
+        if err := statement.Model(&amp;models.Vacancy{}).Count(&amp;total).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao contar suas vagas"})
+                return
+        }</span>
+        <span class="cov1" title="1">if err := statement.Limit(pageSize).Offset(offset).Find(&amp;vacancies).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao buscar suas vagas"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">response := make([]gin.H, 0, len(vacancies))
+        for _, vacancy := range vacancies </span><span class="cov1" title="1">{
+                response = append(response, toVacancyResponse(vacancy, true))
+        }</span>
+
+        <span class="cov1" title="1">ctx.JSON(http.StatusOK, gin.H{"vacancies": response, "pagination": newPaginationMeta(page, pageSize, total)})</span>
+}
+
+func (h VacancyHandler) UpdateStatus(ctx *gin.Context) <span class="cov4" title="4">{
+        if !isCurrentUserRole(h.db, ctx, "recruiter") </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas recrutadores podem atualizar status da vaga"})
+                return
+        }</span>
+
+        <span class="cov4" title="4">var request updateVacancyStatusRequest
+        if err := ctx.ShouldBindJSON(&amp;request); err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "dados inválidos"})
+                return
+        }</span>
+
+        <span class="cov4" title="4">status := strings.ToLower(strings.TrimSpace(request.Status))
+        if status != "aberta" &amp;&amp; status != "concluida" </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusBadRequest, gin.H{"error": "status inválido"})
+                return
+        }</span>
+
+        <span class="cov4" title="3">var vacancy models.Vacancy
+        if err := h.db.Preload("CreatedBy").First(&amp;vacancy, ctx.Param("id")).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "vaga não encontrada"})
+                return
+        }</span>
+
+        <span class="cov2" title="2">if vacancy.CreatedByID != getUserIDFromContext(ctx) </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "você não pode atualizar esta vaga"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">vacancy.Status = status
+        if err := h.db.Save(&amp;vacancy).Error; err != nil </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao atualizar status da vaga"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">ctx.JSON(http.StatusOK, gin.H{"vacancy": toVacancyResponse(vacancy, false)})</span>
+}
+
+func (h VacancyHandler) Delete(ctx *gin.Context) <span class="cov5" title="5">{
+        if !isCurrentUserRole(h.db, ctx, "recruiter") </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "apenas recrutadores podem excluir vagas"})
+                return
+        }</span>
+
+        <span class="cov4" title="4">var vacancy models.Vacancy
+        if err := h.db.First(&amp;vacancy, ctx.Param("id")).Error; err != nil </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusNotFound, gin.H{"error": "vaga não encontrada"})
+                return
+        }</span>
+
+        <span class="cov4" title="3">if vacancy.CreatedByID != getUserIDFromContext(ctx) </span><span class="cov1" title="1">{
+                ctx.JSON(http.StatusForbidden, gin.H{"error": "você não pode excluir esta vaga"})
+                return
+        }</span>
+
+        <span class="cov2" title="2">if err := h.db.Transaction(func(tx *gorm.DB) error </span><span class="cov2" title="2">{
+                if err := tx.Where("vacancy_id = ?", vacancy.ID).Delete(&amp;models.Application{}).Error; err != nil </span><span class="cov1" title="1">{
+                        return err
+                }</span>
+
+                <span class="cov1" title="1">if err := tx.Delete(&amp;vacancy).Error; err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov1" title="1">return nil</span>
+        }); err != nil <span class="cov1" title="1">{
+                ctx.JSON(http.StatusInternalServerError, gin.H{"error": "erro ao excluir vaga"})
+                return
+        }</span>
+
+        <span class="cov1" title="1">ctx.JSON(http.StatusOK, gin.H{"message": "vaga excluída com sucesso"})</span>
+}
+
+func toVacancyResponse(vacancy models.Vacancy, withApplications bool) gin.H <span class="cov10" title="25">{
+        response := gin.H{
+                "id":          vacancy.ID,
+                "title":       vacancy.Title,
+                "description": vacancy.Description,
+                "location":    vacancy.Location,
+                "workModel":   vacancy.WorkModel,
+                "status":      vacancy.Status,
+                "createdAt":   vacancy.CreatedAt,
+                "createdBy": gin.H{
+                        "id":    vacancy.CreatedBy.ID,
+                        "email": vacancy.CreatedBy.Email,
+                },
+        }
+
+        if withApplications </span><span class="cov2" title="2">{
+                response["applicationsCount"] = len(vacancy.Applications)
+        }</span>
+
+        <span class="cov10" title="25">return response</span>
+}</pre>
+		
+		<pre class="file" id="file11" style="display: none">package middleware
+
+import (
+        "net/http"
+        "strings"
+        "time"
+
+        "recrutamento-backend/internal/config"
+
+        "github.com/gin-gonic/gin"
+        "github.com/golang-jwt/jwt/v5"
+)
+
+type AuthMiddleware struct {
+        secret string
+        cookieName string
+}
+
+func NewAuthMiddleware(env config.Env) AuthMiddleware <span class="cov6" title="10">{
+        return AuthMiddleware{secret: env.JWTSecret, cookieName: env.CookieName}
+}</span>
+
+func (m AuthMiddleware) RequireAuth() gin.HandlerFunc <span class="cov8" title="30">{
+        return func(ctx *gin.Context) </span><span class="cov10" title="56">{
+                tokenString := ""
+
+                authorization := ctx.GetHeader("Authorization")
+                if authorization != "" </span><span class="cov2" title="2">{
+                        parts := strings.SplitN(authorization, " ", 2)
+                        if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") </span><span class="cov1" title="1">{
+                                ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "formato de token inválido"})
+                                return
+                        }</span>
+
+                        <span class="cov1" title="1">tokenString = parts[1]</span>
+                } else<span class="cov9" title="54"> if cookieValue, err := ctx.Cookie(m.cookieName); err == nil </span><span class="cov9" title="53">{
+                        tokenString = cookieValue
+                }</span>
+
+                <span class="cov9" title="55">if tokenString == "" </span><span class="cov1" title="1">{
+                        ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "token não informado"})
+                        return
+                }</span>
+
+                <span class="cov9" title="54">token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) </span><span class="cov9" title="53">{
+                        if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok </span><span class="cov0" title="0">{
+                                return nil, jwt.ErrTokenSignatureInvalid
+                        }</span>
+                        <span class="cov9" title="53">return []byte(m.secret), nil</span>
+                })
+                <span class="cov9" title="54">if err != nil || !token.Valid </span><span class="cov1" title="1">{
+                        ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "token inválido"})
+                        return
+                }</span>
+
+                <span class="cov9" title="53">claims, ok := token.Claims.(jwt.MapClaims)
+                if !ok </span><span class="cov0" title="0">{
+                        ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "claims inválidos"})
+                        return
+                }</span>
+
+                <span class="cov9" title="53">expiresAt, ok := claims["exp"].(float64)
+                if !ok || time.Now().Unix() &gt; int64(expiresAt) </span><span class="cov0" title="0">{
+                        ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "token expirado"})
+                        return
+                }</span>
+
+                <span class="cov9" title="53">userID, ok := claims["sub"].(float64)
+                if !ok </span><span class="cov0" title="0">{
+                        ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "usuário inválido"})
+                        return
+                }</span>
+
+                <span class="cov9" title="53">ctx.Set("userID", uint(userID))
+                ctx.Next()</span>
+        }
+}</pre>
+		
+		<pre class="file" id="file12" style="display: none">package middleware
+
+import (
+        "net/http"
+        "strconv"
+        "sync"
+        "time"
+
+        "recrutamento-backend/internal/config"
+
+        "github.com/gin-gonic/gin"
+)
+
+type RateLimitMiddleware struct {
+        enabled bool
+        limit   int
+        window  time.Duration
+
+        mu      sync.Mutex
+        clients map[string]*rateLimitEntry
+}
+
+type rateLimitEntry struct {
+        count   int
+        resetAt time.Time
+}
+
+func NewRateLimitMiddleware(env config.Env) *RateLimitMiddleware <span class="cov5" title="12">{
+        limit := env.RateLimitRequests
+        if limit &lt;= 0 </span><span class="cov5" title="11">{
+                limit = 120
+        }</span>
+
+        <span class="cov5" title="12">windowSeconds := env.RateLimitWindowSeconds
+        if windowSeconds &lt;= 0 </span><span class="cov5" title="11">{
+                windowSeconds = 60
+        }</span>
+
+        <span class="cov5" title="12">return &amp;RateLimitMiddleware{
+                enabled: env.RateLimitEnabled,
+                limit:   limit,
+                window:  time.Duration(windowSeconds) * time.Second,
+                clients: map[string]*rateLimitEntry{},
+        }</span>
+}
+
+func (m *RateLimitMiddleware) Handle() gin.HandlerFunc <span class="cov5" title="12">{
+        return func(ctx *gin.Context) </span><span class="cov10" title="127">{
+                if !m.enabled </span><span class="cov9" title="125">{
+                        ctx.Next()
+                        return
+                }</span>
+
+                <span class="cov2" title="2">now := time.Now()
+                key := ctx.ClientIP()
+
+                remaining := m.limit
+                resetAt := now.Add(m.window)
+
+                m.mu.Lock()
+                m.cleanupExpired(now)
+
+                entry, exists := m.clients[key]
+                if !exists || now.After(entry.resetAt) </span><span class="cov1" title="1">{
+                        entry = &amp;rateLimitEntry{count: 0, resetAt: now.Add(m.window)}
+                        m.clients[key] = entry
+                }</span>
+
+                <span class="cov2" title="2">if entry.count &gt;= m.limit </span><span class="cov1" title="1">{
+                        retryAfter := int(entry.resetAt.Sub(now).Seconds())
+                        if retryAfter &lt; 0 </span><span class="cov0" title="0">{
+                                retryAfter = 0
+                        }</span>
+
+                        <span class="cov1" title="1">remaining = 0
+                        resetAt = entry.resetAt
+                        m.mu.Unlock()
+
+                        ctx.Header("Retry-After", intToString(retryAfter))
+                        ctx.Header("X-RateLimit-Limit", intToString(m.limit))
+                        ctx.Header("X-RateLimit-Remaining", intToString(remaining))
+                        ctx.Header("X-RateLimit-Reset", intToString(int(resetAt.Unix())))
+                        ctx.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "limite de requisições excedido"})
+                        return</span>
+                }
+
+                <span class="cov1" title="1">entry.count++
+                remaining = m.limit - entry.count
+                resetAt = entry.resetAt
+                m.mu.Unlock()
+
+                ctx.Header("X-RateLimit-Limit", intToString(m.limit))
+                ctx.Header("X-RateLimit-Remaining", intToString(remaining))
+                ctx.Header("X-RateLimit-Reset", intToString(int(resetAt.Unix())))
+                ctx.Next()</span>
+        }
+}
+
+func (m *RateLimitMiddleware) cleanupExpired(now time.Time) <span class="cov2" title="2">{
+        for key, entry := range m.clients </span><span class="cov1" title="1">{
+                if now.After(entry.resetAt) </span><span class="cov0" title="0">{
+                        delete(m.clients, key)
+                }</span>
+        }
+}
+
+func intToString(value int) string <span class="cov4" title="8">{
+        return strconv.Itoa(value)
+}</span>
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package middleware
+
+import (
+        "crypto/rand"
+        "encoding/hex"
+        "log/slog"
+        "os"
+        "time"
+
+        "github.com/gin-gonic/gin"
+)
+
+type RequestLogger struct {
+        logger *slog.Logger
+}
+
+func NewRequestLogger() RequestLogger <span class="cov5" title="10">{
+        return RequestLogger{
+                logger: slog.New(slog.NewJSONHandler(os.Stdout, nil)),
+        }
+}</span>
+
+func (m RequestLogger) Handler() gin.HandlerFunc <span class="cov5" title="10">{
+        return func(ctx *gin.Context) </span><span class="cov10" title="124">{
+                requestID := newRequestID()
+                ctx.Header("X-Request-ID", requestID)
+
+                start := time.Now()
+                ctx.Next()
+                latency := time.Since(start)
+
+                m.logger.Info("http_request",
+                        slog.String("request_id", requestID),
+                        slog.String("method", ctx.Request.Method),
+                        slog.String("path", ctx.Request.URL.Path),
+                        slog.String("query", ctx.Request.URL.RawQuery),
+                        slog.Int("status", ctx.Writer.Status()),
+                        slog.Duration("latency", latency),
+                        slog.String("client_ip", ctx.ClientIP()),
+                        slog.String("user_agent", ctx.Request.UserAgent()),
+                        slog.Int("response_size", ctx.Writer.Size()),
+                        slog.String("errors", ctx.Errors.String()),
+                )
+        }</span>
+}
+
+func newRequestID() string <span class="cov10" title="124">{
+        buffer := make([]byte, 12)
+        if _, err := rand.Read(buffer); err != nil </span><span class="cov0" title="0">{
+                return time.Now().Format("20060102150405.000000000")
+        }</span>
+
+        <span class="cov10" title="124">return hex.EncodeToString(buffer)</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package main
+
+import (
+        "net/http"
+
+        "recrutamento-backend/internal/config"
+        "recrutamento-backend/internal/database"
+        "recrutamento-backend/internal/handlers"
+        "recrutamento-backend/internal/middleware"
+
+        "github.com/gin-contrib/cors"
+        "github.com/gin-gonic/gin"
+        "gorm.io/gorm"
+)
+
+func main() <span class="cov0" title="0">{
+        env := config.LoadEnv()
+        db := database.Connect(env)
+        if env.SeedEnabled </span><span class="cov0" title="0">{
+                database.Seed(db)
+        }</span>
+        <span class="cov0" title="0">router := setupRouter(env, db)
+        router.Run(":" + env.Port)</span>
+}
+
+func setupRouter(env config.Env, db *gorm.DB) *gin.Engine <span class="cov10" title="10">{
+        authHandler := handlers.NewAuthHandler(db, env)
+        userProfileHandler := handlers.NewUserProfileHandler(db)
+        vacancyHandler := handlers.NewVacancyHandler(db)
+        applicationHandler := handlers.NewApplicationHandler(db)
+        dashboardHandler := handlers.NewDashboardHandler(db)
+        authMiddleware := middleware.NewAuthMiddleware(env)
+        rateLimitMiddleware := middleware.NewRateLimitMiddleware(env)
+        requestLogger := middleware.NewRequestLogger()
+
+        router := gin.New()
+        router.Use(gin.Recovery())
+        router.Use(requestLogger.Handler())
+        router.Use(cors.New(cors.Config{
+                AllowOrigins:     []string{env.CORSOrigin},
+                AllowMethods:     []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions},
+                AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
+                ExposeHeaders:    []string{"Content-Length"},
+                AllowCredentials: true,
+        }))
+
+        router.GET("/health", func(ctx *gin.Context) </span><span class="cov0" title="0">{
+                ctx.JSON(http.StatusOK, gin.H{"status": "ok"})
+        }</span>)
+        <span class="cov10" title="10">router.GET("/docs", func(ctx *gin.Context) </span><span class="cov0" title="0">{
+                ctx.Redirect(http.StatusMovedPermanently, "/docs/swagger.html")
+        }</span>)
+        <span class="cov10" title="10">router.Static("/docs", "./docs")
+
+        api := router.Group("/api")
+        api.Use(rateLimitMiddleware.Handle())
+        </span><span class="cov10" title="10">{
+                auth := api.Group("/auth")
+                </span><span class="cov10" title="10">{
+                        auth.POST("/register", authHandler.Register)
+                        auth.POST("/verify-email", authHandler.VerifyEmail)
+                        auth.POST("/resend-verification", authHandler.ResendVerificationCode)
+                        auth.POST("/forgot-password", authHandler.ForgotPassword)
+                        auth.POST("/reset-password", authHandler.ResetPassword)
+                        auth.POST("/login", authHandler.Login)
+                        auth.POST("/logout", authMiddleware.RequireAuth(), authHandler.Logout)
+                        auth.GET("/me", authMiddleware.RequireAuth(), authHandler.Me)
+                }</span>
+
+                <span class="cov10" title="10">api.GET("/vacancies", vacancyHandler.List)
+                api.GET("/vacancies/:id", vacancyHandler.GetByID)
+
+                protected := api.Group("")
+                protected.Use(authMiddleware.RequireAuth())
+                </span><span class="cov10" title="10">{
+                        protected.POST("/vacancies", vacancyHandler.Create)
+                        protected.PATCH("/vacancies/:id/status", vacancyHandler.UpdateStatus)
+                        protected.DELETE("/vacancies/:id", vacancyHandler.Delete)
+                        protected.GET("/users/me/profile", userProfileHandler.GetMine)
+                        protected.PUT("/users/me/profile", userProfileHandler.UpdateMine)
+                        protected.GET("/users/me/vacancies", vacancyHandler.ListMine)
+                        protected.GET("/users/me/dashboard", dashboardHandler.RecruiterMetrics)
+                        protected.POST("/vacancies/:id/apply", applicationHandler.Apply)
+                        protected.GET("/users/me/applications", applicationHandler.ListMine)
+                        protected.GET("/users/me/vacancies/:id/applications", applicationHandler.ListByMyVacancy)
+                        protected.PATCH("/applications/:id/status", applicationHandler.UpdateStatus)
+                }</span>
+        }
+
+        <span class="cov10" title="10">return router</span>
+}</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

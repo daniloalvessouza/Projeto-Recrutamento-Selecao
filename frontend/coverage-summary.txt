@@ -1,0 +1,23 @@
+Frontend unit test coverage (Vitest v8)
+Generated at: 2026-04-02
+
+Overall:
+- Statements: 89.80%
+- Branches: 74.36%
+- Functions: 72.58%
+- Lines: 89.80%
+
+Delta vs previous run:
+- Statements: +15.06 pp (from 74.74% to 89.80%)
+- Branches: +3.20 pp (from 71.16% to 74.36%)
+- Functions: +20.97 pp (from 51.61% to 72.58%)
+- Lines: +15.06 pp (from 74.74% to 89.80%)
+
+Newly covered components:
+- src/components/ProtectedRoute.tsx: 100%
+- src/components/PublicOnlyRoute.tsx: 100%
+- src/components/Sidebar.tsx: 100%
+- src/components/AppShell.tsx: 80.64%
+
+HTML report:
+- coverage-unit/index.html

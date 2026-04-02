@@ -1,0 +1,24 @@
+#!/usr/bin/env sh
+cd frontend || exit 1
+npx lint-staged
+
+cd .. || exit 1
+
+BACKEND_CHANGED=$(git diff --cached --name-only | grep '^backend/' || true)
+
+if [ -n "$BACKEND_CHANGED" ]; then
+	echo "Mudanças detectadas em backend/. Rodando testes do backend..."
+
+	if command -v go >/dev/null 2>&1; then
+		cd backend || exit 1
+		go test ./...
+		cd .. || exit 1
+	elif command -v docker >/dev/null 2>&1; then
+		cd backend || exit 1
+		docker run --rm -v "${PWD}:/app" -w /app golang:1.22-alpine sh -c "go test ./..."
+		cd .. || exit 1
+	else
+		echo "Erro: nem Go nem Docker disponíveis para validar backend."
+		exit 1
+	fi
+fi
